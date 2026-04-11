@@ -215,23 +215,121 @@ html, body {
   pointer-events: none;
 }
 
-/* Metallic side borders — BEHIND data strips */
-#cockpit-frame::before {
-  content: '';
+/* ═══ COCKPIT WINDSHIELD STRUCTURE ═══ */
+/* Main canopy frame — thick metallic borders around windshield area */
+/* Windshield area: left 180px to right 1740px, top 50px to bottom 820px */
+
+/* Top canopy beam */
+.canopy-top {
   position: absolute;
-  top: 0; left: 0;
-  width: 20px; height: 100%;
-  background: linear-gradient(90deg, #0e0e1a 0%, #16162a 60%, rgba(22,22,42,0) 100%);
-}
-#cockpit-frame::after {
-  content: '';
-  position: absolute;
-  top: 0; right: 0;
-  width: 20px; height: 100%;
-  background: linear-gradient(-90deg, #0e0e1a 0%, #16162a 60%, rgba(22,22,42,0) 100%);
+  top: 48px; left: 178px; right: 178px;
+  height: 8px;
+  background: linear-gradient(180deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
+  border-bottom: 1px solid rgba(255,140,0,0.25);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+  z-index: 10;
 }
 
-/* Corner brackets on the "windshield" */
+/* Bottom canopy beam */
+.canopy-bottom {
+  position: absolute;
+  bottom: 258px; left: 178px; right: 178px;
+  height: 10px;
+  background: linear-gradient(0deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
+  border-top: 1px solid rgba(255,140,0,0.2);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.8), inset 0 -1px 0 rgba(255,255,255,0.05);
+  z-index: 10;
+}
+
+/* Left canopy strut */
+.canopy-left {
+  position: absolute;
+  top: 48px; left: 178px;
+  width: 8px; height: calc(100% - 48px - 258px);
+  background: linear-gradient(90deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
+  border-right: 1px solid rgba(255,140,0,0.2);
+  box-shadow: 2px 0 12px rgba(0,0,0,0.8), inset 1px 0 0 rgba(255,255,255,0.05);
+  z-index: 10;
+}
+
+/* Right canopy strut */
+.canopy-right {
+  position: absolute;
+  top: 48px; right: 178px;
+  width: 8px; height: calc(100% - 48px - 258px);
+  background: linear-gradient(-90deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
+  border-left: 1px solid rgba(255,140,0,0.2);
+  box-shadow: -2px 0 12px rgba(0,0,0,0.8), inset -1px 0 0 rgba(255,255,255,0.05);
+  z-index: 10;
+}
+
+/* Center vertical strut — thin dividing line like a canopy spine */
+.canopy-center-v {
+  position: absolute;
+  top: 56px; left: 50%;
+  width: 3px; height: calc(100% - 56px - 268px);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #2a2a3a, #1a1a28 50%, #2a2a3a);
+  border-left: 1px solid rgba(255,140,0,0.12);
+  box-shadow: 0 0 8px rgba(0,0,0,0.6);
+  z-index: 10;
+  opacity: 0.7;
+}
+
+/* Diagonal corner struts — like fighter canopy support beams */
+.strut-tl {
+  position: absolute;
+  top: 56px; left: 186px;
+  width: 200px; height: 3px;
+  background: linear-gradient(90deg, #2a2a3a, transparent);
+  transform: rotate(35deg);
+  transform-origin: top left;
+  border-bottom: 1px solid rgba(255,140,0,0.15);
+  z-index: 10;
+}
+.strut-tr {
+  position: absolute;
+  top: 56px; right: 186px;
+  width: 200px; height: 3px;
+  background: linear-gradient(-90deg, #2a2a3a, transparent);
+  transform: rotate(-35deg);
+  transform-origin: top right;
+  border-bottom: 1px solid rgba(255,140,0,0.15);
+  z-index: 10;
+}
+.strut-bl {
+  position: absolute;
+  bottom: 268px; left: 186px;
+  width: 200px; height: 3px;
+  background: linear-gradient(90deg, #2a2a3a, transparent);
+  transform: rotate(-35deg);
+  transform-origin: bottom left;
+  border-top: 1px solid rgba(255,140,0,0.15);
+  z-index: 10;
+}
+.strut-br {
+  position: absolute;
+  bottom: 268px; right: 186px;
+  width: 200px; height: 3px;
+  background: linear-gradient(-90deg, #2a2a3a, transparent);
+  transform: rotate(35deg);
+  transform-origin: bottom right;
+  border-top: 1px solid rgba(255,140,0,0.15);
+  z-index: 10;
+}
+
+/* Horizontal cross-strut at 1/3 height — like a cockpit brace */
+.canopy-cross-h {
+  position: absolute;
+  top: 300px; left: 186px; right: 186px;
+  height: 3px;
+  background: linear-gradient(90deg, #2a2a3a, #1a1a28 30%, transparent 50%, #1a1a28 70%, #2a2a3a);
+  border-bottom: 1px solid rgba(255,140,0,0.1);
+  z-index: 10;
+  opacity: 0.6;
+}
+
+/* Corner bracket BOLTS — small amber squares at frame intersections */
 .corner-bracket {
   position: absolute;
   width: 50px; height: 50px;
@@ -241,23 +339,42 @@ html, body {
   content: '';
   position: absolute;
   background: var(--amber);
-  opacity: 0.45;
+  opacity: 0.55;
 }
-.corner-tl { top: 54px; left: 184px; }
-.corner-tl::before { top: 0; left: 0; width: 24px; height: 2px; }
-.corner-tl::after { top: 0; left: 0; width: 2px; height: 24px; }
+/* Also add a rivet dot */
+.corner-bracket .rivet {
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #3a3a4a, #1a1a28);
+  border: 1px solid rgba(255,140,0,0.3);
+}
 
-.corner-tr { top: 54px; right: 184px; }
-.corner-tr::before { top: 0; right: 0; width: 24px; height: 2px; }
-.corner-tr::after { top: 0; right: 0; width: 2px; height: 24px; }
+.corner-tl { top: 52px; left: 182px; }
+.corner-tl::before { top: 0; left: 0; width: 30px; height: 3px; }
+.corner-tl::after { top: 0; left: 0; width: 3px; height: 30px; }
 
-.corner-bl { bottom: 260px; left: 184px; }
-.corner-bl::before { bottom: 0; left: 0; width: 24px; height: 2px; }
-.corner-bl::after { bottom: 0; left: 0; width: 2px; height: 24px; }
+.corner-tr { top: 52px; right: 182px; }
+.corner-tr::before { top: 0; right: 0; width: 30px; height: 3px; }
+.corner-tr::after { top: 0; right: 0; width: 3px; height: 30px; }
 
-.corner-br { bottom: 260px; right: 184px; }
-.corner-br::before { bottom: 0; right: 0; width: 24px; height: 2px; }
-.corner-br::after { bottom: 0; right: 0; width: 2px; height: 24px; }
+.corner-bl { bottom: 262px; left: 182px; }
+.corner-bl::before { bottom: 0; left: 0; width: 30px; height: 3px; }
+.corner-bl::after { bottom: 0; left: 0; width: 3px; height: 30px; }
+
+.corner-br { bottom: 262px; right: 182px; }
+.corner-br::before { bottom: 0; right: 0; width: 30px; height: 3px; }
+.corner-br::after { bottom: 0; right: 0; width: 3px; height: 30px; }
+
+/* Windshield glass reflection — subtle sweep */
+.glass-reflection {
+  position: absolute;
+  top: 56px; left: 186px;
+  width: 400px; height: calc(100% - 56px - 268px);
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 40%, transparent 100%);
+  z-index: 10;
+  pointer-events: none;
+}
 
 /* Scan lines — very subtle */
 #scanlines {
@@ -282,7 +399,7 @@ html, body {
   width: 1920px; height: 1080px;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(5,5,10,0.35) 100%);
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(5,5,10,0.5) 75%, rgba(2,2,5,0.7) 100%);
 }
 
 /* ═══════════════ LAYER 4: DATA PANELS ═══════════════ */
@@ -961,10 +1078,27 @@ html, body {
 
 <!-- LAYER 3: COCKPIT FRAME -->
 <div id="cockpit-frame">
-  <div class="corner-bracket corner-tl"></div>
-  <div class="corner-bracket corner-tr"></div>
-  <div class="corner-bracket corner-bl"></div>
-  <div class="corner-bracket corner-br"></div>
+  <!-- Canopy frame beams -->
+  <div class="canopy-top"></div>
+  <div class="canopy-bottom"></div>
+  <div class="canopy-left"></div>
+  <div class="canopy-right"></div>
+  <!-- Center spine -->
+  <div class="canopy-center-v"></div>
+  <!-- Horizontal cross-brace -->
+  <div class="canopy-cross-h"></div>
+  <!-- Diagonal support struts -->
+  <div class="strut-tl"></div>
+  <div class="strut-tr"></div>
+  <div class="strut-bl"></div>
+  <div class="strut-br"></div>
+  <!-- Corner brackets with rivets -->
+  <div class="corner-bracket corner-tl"><span class="rivet" style="top:8px;left:8px"></span></div>
+  <div class="corner-bracket corner-tr"><span class="rivet" style="top:8px;right:8px"></span></div>
+  <div class="corner-bracket corner-bl"><span class="rivet" style="bottom:8px;left:8px"></span></div>
+  <div class="corner-bracket corner-br"><span class="rivet" style="bottom:8px;right:8px"></span></div>
+  <!-- Glass reflection -->
+  <div class="glass-reflection"></div>
 </div>
 
 <!-- LAYER 3: SCAN LINES -->
