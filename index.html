@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920">
-<title>MLCN Science Mission Control — Cockpit Dashboard v3</title>
+<title>MLCN Science Mission Control — Galaga Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 /* ═══════════════════════════════════════════════
-   MLCN SCIENCE MISSION CONTROL — COCKPIT v3
-   "OPEN WINDSHIELD" LAYOUT
+   MLCN SCIENCE MISSION CONTROL — GALAGA CENTER
    ═══════════════════════════════════════════════ */
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -44,366 +43,16 @@ html, body {
   line-height: 1.4;
 }
 
-/* ═══════════════ LAYER 1: STARFIELD CANVAS ═══════════════ */
-#starfield-canvas {
+/* ═══════════════ GALAGA GAME CANVAS ═══════════════ */
+#galaga-canvas {
   position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
+  top: 50px;
+  left: 180px;
+  width: 1560px;
+  height: 774px;
   z-index: 1;
-}
-
-/* ═══════════════ LAYER 2: PLANET FLYBY ═══════════════ */
-#planet-layer {
-  position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.planet {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity 3s ease;
-  will-change: transform, opacity;
-}
-
-/* Mercury */
-.planet-mercury {
-  width: 220px; height: 220px;
-  background: radial-gradient(circle at 35% 35%, #b0b0b0 0%, #888 30%, #666 60%, #444 100%);
-  box-shadow: 0 0 40px rgba(180,180,180,0.25), inset -25px -12px 35px rgba(0,0,0,0.5);
-}
-.planet-mercury::after {
-  content: ''; position: absolute; border-radius: 50%;
-  width: 24px; height: 24px; top: 48px; left: 72px;
-  background: rgba(0,0,0,0.2); box-shadow: 36px 24px 0 10px rgba(0,0,0,0.15), -12px 60px 0 6px rgba(0,0,0,0.12);
-}
-
-/* Venus */
-.planet-venus {
-  width: 320px; height: 320px;
-  background: radial-gradient(circle at 40% 40%, #ffeebb 0%, #eedd99 30%, #ccbb77 60%, #aa9955 100%);
-  box-shadow: 0 0 60px rgba(255,238,187,0.3), inset -35px -18px 50px rgba(0,0,0,0.3);
-}
-.planet-venus::after {
-  content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0; border-radius: 50%;
-  background: repeating-linear-gradient(170deg, transparent 0px, transparent 20px, rgba(200,180,120,0.15) 20px, rgba(200,180,120,0.15) 24px);
-}
-
-/* Earth */
-.planet-earth {
-  width: 340px; height: 340px;
-  background: radial-gradient(circle at 40% 35%, #4499ff 0%, #2277cc 25%, #33aa66 40%, #228855 55%, #1166aa 70%, #0044aa 100%);
-  box-shadow: 0 0 70px rgba(68,153,255,0.35), inset -35px -18px 55px rgba(0,0,0,0.4);
-}
-.planet-earth::after {
-  content: ''; position: absolute; border-radius: 50%;
-  width: 100%; height: 100%; top: 0; left: 0;
-  background: radial-gradient(ellipse at 60% 30%, rgba(255,255,255,0.3) 0%, transparent 40%),
-              radial-gradient(ellipse at 30% 70%, rgba(255,255,255,0.2) 0%, transparent 30%);
-}
-
-/* Mars */
-.planet-mars {
-  width: 280px; height: 280px;
-  background: radial-gradient(circle at 38% 38%, #dd6633 0%, #cc5522 30%, #993311 60%, #662200 100%);
-  box-shadow: 0 0 50px rgba(221,102,51,0.3), inset -30px -15px 40px rgba(0,0,0,0.4);
-}
-.planet-mars::after {
-  content: ''; position: absolute; border-radius: 50%;
-  width: 100%; height: 100%; top: 0; left: 0;
-  background: radial-gradient(ellipse at 55% 20%, rgba(255,200,160,0.15) 0%, transparent 35%),
-              radial-gradient(ellipse at 40% 60%, rgba(0,0,0,0.12) 0%, transparent 40%);
-}
-
-/* Jupiter — LARGEST */
-.planet-jupiter {
-  width: 520px; height: 520px;
-  background:
-    radial-gradient(circle at 40% 40%, rgba(255,255,255,0.1) 0%, transparent 40%),
-    repeating-linear-gradient(
-      180deg,
-      #ddaa66 0px, #ddaa66 26px,
-      #cc8844 26px, #cc8844 44px,
-      #eebb77 44px, #eebb77 68px,
-      #bb7733 68px, #bb7733 88px,
-      #ddaa66 88px, #ddaa66 112px,
-      #aa5522 112px, #aa5522 136px,
-      #ddaa66 136px, #ddaa66 160px
-    );
-  border-radius: 50%;
-  box-shadow: 0 0 100px rgba(221,170,102,0.35), inset -50px -25px 70px rgba(0,0,0,0.35);
-}
-.planet-jupiter::after {
-  content: ''; position: absolute;
-  width: 100px; height: 56px; border-radius: 50%;
-  top: 55%; left: 35%;
-  background: radial-gradient(ellipse, #cc4422 0%, #aa3311 60%, transparent 100%);
-}
-
-/* Saturn — with PROMINENT rings */
-.planet-saturn {
-  width: 400px; height: 400px;
-  background:
-    radial-gradient(circle at 40% 40%, rgba(255,255,255,0.08) 0%, transparent 40%),
-    repeating-linear-gradient(
-      180deg,
-      #eeddaa 0px, #eeddaa 30px,
-      #ccbb88 30px, #ccbb88 48px,
-      #ddcc99 48px, #ddcc99 72px,
-      #bbaa77 72px, #bbaa77 90px
-    );
-  border-radius: 50%;
-  box-shadow: 0 0 70px rgba(238,221,170,0.3), inset -40px -20px 55px rgba(0,0,0,0.3);
-}
-.planet-saturn::before {
-  content: ''; position: absolute;
-  width: 680px; height: 150px;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%) rotateX(75deg);
-  border-radius: 50%;
-  border: 38px solid rgba(200,180,140,0.4);
-  box-shadow: 0 0 25px rgba(200,180,140,0.15), inset 0 0 15px rgba(200,180,140,0.1);
-}
-
-/* Uranus */
-.planet-uranus {
-  width: 320px; height: 320px;
-  background: radial-gradient(circle at 40% 40%, #aaddee 0%, #77bbcc 30%, #559999 60%, #337777 100%);
-  box-shadow: 0 0 60px rgba(119,187,204,0.35), inset -32px -16px 45px rgba(0,0,0,0.3);
-}
-
-/* Neptune */
-.planet-neptune {
-  width: 310px; height: 310px;
-  background: radial-gradient(circle at 38% 38%, #4477cc 0%, #3355aa 30%, #223388 60%, #112266 100%);
-  box-shadow: 0 0 60px rgba(51,85,170,0.4), inset -32px -16px 45px rgba(0,0,0,0.35);
-}
-
-/* Asteroid field */
-.asteroid-field {
-  width: 600px; height: 500px; border-radius: 0;
-  background: transparent;
-}
-.asteroid {
-  position: absolute;
-  background: radial-gradient(circle at 35% 35%, #888 0%, #555 60%, #333 100%);
-  border-radius: 40% 60% 50% 40%;
-}
-
-/* Nebula */
-.planet-nebula {
-  width: 600px; height: 500px;
-  background:
-    radial-gradient(ellipse at 40% 50%, rgba(120,60,180,0.4) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 40%, rgba(60,80,200,0.3) 0%, transparent 40%),
-    radial-gradient(ellipse at 50% 60%, rgba(180,60,120,0.2) 0%, transparent 45%);
-  border-radius: 40% 60% 50% 55%;
-  box-shadow: 0 0 120px rgba(120,60,180,0.15);
-  filter: blur(3px);
-}
-
-/* ═══════════════ LAYER 3: COCKPIT FRAME + SCAN LINES ═══════════════ */
-#cockpit-frame {
-  position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* ═══ COCKPIT WINDSHIELD STRUCTURE ═══ */
-/* Main canopy frame — thick metallic borders around windshield area */
-/* Windshield area: left 180px to right 1740px, top 50px to bottom 820px */
-
-/* Top canopy beam */
-.canopy-top {
-  position: absolute;
-  top: 48px; left: 178px; right: 178px;
-  height: 14px;
-  background: linear-gradient(180deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
-  border-bottom: 2px solid rgba(255,140,0,0.45);
-  box-shadow: 0 3px 20px rgba(255,140,0,0.12), 0 2px 12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.1);
-  z-index: 10;
-}
-
-/* Bottom canopy beam */
-.canopy-bottom {
-  position: absolute;
-  bottom: 258px; left: 178px; right: 178px;
-  height: 14px;
-  background: linear-gradient(0deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
-  border-top: 2px solid rgba(255,140,0,0.45);
-  box-shadow: 0 -3px 20px rgba(255,140,0,0.12), 0 -2px 12px rgba(0,0,0,0.9), inset 0 -1px 0 rgba(255,255,255,0.1);
-  z-index: 10;
-}
-
-/* Left canopy strut */
-.canopy-left {
-  position: absolute;
-  top: 48px; left: 178px;
-  width: 14px; height: calc(100% - 48px - 258px);
-  background: linear-gradient(90deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
-  border-right: 2px solid rgba(255,140,0,0.4);
-  box-shadow: 3px 0 20px rgba(255,140,0,0.1), 2px 0 12px rgba(0,0,0,0.9), inset 1px 0 0 rgba(255,255,255,0.1);
-  z-index: 10;
-}
-
-/* Right canopy strut */
-.canopy-right {
-  position: absolute;
-  top: 48px; right: 178px;
-  width: 14px; height: calc(100% - 48px - 258px);
-  background: linear-gradient(-90deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
-  border-left: 2px solid rgba(255,140,0,0.4);
-  box-shadow: -3px 0 20px rgba(255,140,0,0.1), -2px 0 12px rgba(0,0,0,0.9), inset -1px 0 0 rgba(255,255,255,0.1);
-  z-index: 10;
-}
-
-/* Center vertical strut — canopy spine */
-.canopy-center-v {
-  position: absolute;
-  top: 62px; left: 50%;
-  width: 5px; height: calc(100% - 62px - 272px);
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, #4a4a5e, #2e2e42 50%, #4a4a5e);
-  border-left: 1px solid rgba(255,140,0,0.25);
-  border-right: 1px solid rgba(255,140,0,0.15);
-  box-shadow: 0 0 14px rgba(255,140,0,0.08), 0 0 8px rgba(0,0,0,0.8);
-  z-index: 10;
-}
-
-/* Diagonal corner struts — fighter canopy support beams */
-.strut-tl {
-  position: absolute;
-  top: 62px; left: 192px;
-  width: 260px; height: 5px;
-  background: linear-gradient(90deg, #4a4a5e, #3a3a50 40%, transparent);
-  transform: rotate(32deg);
-  transform-origin: top left;
-  border-bottom: 1px solid rgba(255,140,0,0.3);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.7);
-  z-index: 10;
-}
-.strut-tr {
-  position: absolute;
-  top: 62px; right: 192px;
-  width: 260px; height: 5px;
-  background: linear-gradient(-90deg, #4a4a5e, #3a3a50 40%, transparent);
-  transform: rotate(-32deg);
-  transform-origin: top right;
-  border-bottom: 1px solid rgba(255,140,0,0.3);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.7);
-  z-index: 10;
-}
-.strut-bl {
-  position: absolute;
-  bottom: 272px; left: 192px;
-  width: 260px; height: 5px;
-  background: linear-gradient(90deg, #4a4a5e, #3a3a50 40%, transparent);
-  transform: rotate(-32deg);
-  transform-origin: bottom left;
-  border-top: 1px solid rgba(255,140,0,0.3);
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.7);
-  z-index: 10;
-}
-.strut-br {
-  position: absolute;
-  bottom: 272px; right: 192px;
-  width: 260px; height: 5px;
-  background: linear-gradient(-90deg, #4a4a5e, #3a3a50 40%, transparent);
-  transform: rotate(32deg);
-  transform-origin: bottom right;
-  border-top: 1px solid rgba(255,140,0,0.3);
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.7);
-  z-index: 10;
-}
-
-/* Horizontal cross-strut — cockpit brace */
-.canopy-cross-h {
-  position: absolute;
-  top: 310px; left: 192px; right: 192px;
-  height: 4px;
-  background: linear-gradient(90deg, #4a4a5e, #3a3a50 25%, transparent 50%, #3a3a50 75%, #4a4a5e);
-  border-bottom: 1px solid rgba(255,140,0,0.2);
-  box-shadow: 0 2px 12px rgba(0,0,0,0.6);
-  z-index: 10;
-}
-
-/* Corner bracket BOLTS — small amber squares at frame intersections */
-.corner-bracket {
-  position: absolute;
-  width: 50px; height: 50px;
-  z-index: 10;
-}
-.corner-bracket::before, .corner-bracket::after {
-  content: '';
-  position: absolute;
-  background: var(--amber);
-  opacity: 0.8;
-}
-/* Also add a rivet dot */
-.corner-bracket .rivet {
-  position: absolute;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #3a3a4a, #1a1a28);
-  border: 1px solid rgba(255,140,0,0.3);
-}
-
-.corner-tl { top: 52px; left: 182px; }
-.corner-tl::before { top: 0; left: 0; width: 40px; height: 3px; }
-.corner-tl::after { top: 0; left: 0; width: 3px; height: 40px; }
-
-.corner-tr { top: 52px; right: 182px; }
-.corner-tr::before { top: 0; right: 0; width: 40px; height: 3px; }
-.corner-tr::after { top: 0; right: 0; width: 3px; height: 40px; }
-
-.corner-bl { bottom: 262px; left: 182px; }
-.corner-bl::before { bottom: 0; left: 0; width: 40px; height: 3px; }
-.corner-bl::after { bottom: 0; left: 0; width: 3px; height: 40px; }
-
-.corner-br { bottom: 262px; right: 182px; }
-.corner-br::before { bottom: 0; right: 0; width: 40px; height: 3px; }
-.corner-br::after { bottom: 0; right: 0; width: 3px; height: 40px; }
-
-/* Windshield glass reflection — subtle sweep */
-.glass-reflection {
-  position: absolute;
-  top: 56px; left: 186px;
-  width: 400px; height: calc(100% - 56px - 268px);
-  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 40%, transparent 100%);
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Scan lines — very subtle */
-#scanlines {
-  position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-  z-index: 3;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0px,
-    transparent 3px,
-    rgba(255,140,0,0.02) 3px,
-    rgba(255,140,0,0.02) 4px
-  );
-}
-
-/* Vignette overlay */
-#vignette {
-  position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-  z-index: 3;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(5,5,10,0.5) 75%, rgba(2,2,5,0.7) 100%);
+  background: #0A0A12;
+  image-rendering: pixelated;
 }
 
 /* ═══════════════ LAYER 4: DATA PANELS ═══════════════ */
@@ -527,7 +176,7 @@ html, body {
   top: 50px;
   left: 0;
   width: 180px;
-  bottom: 256px; /* above bottom instrument panel */
+  bottom: 256px;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -781,15 +430,6 @@ html, body {
   -webkit-box-orient: vertical;
 }
 
-/* ═══════════════ CENTER TARGETING RETICLE ═══════════════ */
-#targeting-reticle {
-  position: fixed;
-  z-index: 3;
-  pointer-events: none;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-}
-
 /* ═══════════════ BOTTOM INSTRUMENT PANEL ═══════════════ */
 #bottom-instruments {
   position: fixed;
@@ -1032,32 +672,6 @@ html, body {
   opacity: 0.3;
 }
 
-/* ═══════════════ ISS OVERLAY DOT (in main view) ═══════════════ */
-#iss-overlay-dot {
-  position: fixed;
-  z-index: 3;
-  pointer-events: none;
-  width: 10px; height: 10px;
-  background: var(--amber);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--amber), 0 0 16px rgba(255,140,0,0.4);
-  animation: pulse-dot 2s ease-in-out infinite;
-  display: none; /* shown when ISS data is available */
-}
-
-#iss-overlay-label {
-  position: fixed;
-  z-index: 3;
-  pointer-events: none;
-  font-family: var(--font-display);
-  font-size: 9px;
-  color: var(--amber);
-  opacity: 0.5;
-  letter-spacing: 2px;
-  display: none;
-  text-shadow: 0 0 4px rgba(255,140,0,0.3);
-}
-
 /* ═══════════════ UTILITY ═══════════════ */
 .loading-text {
   color: var(--amber-light);
@@ -1074,49 +688,8 @@ html, body {
 </head>
 <body>
 
-<!-- LAYER 1: STARFIELD CANVAS -->
-<canvas id="starfield-canvas" width="1920" height="1080"></canvas>
-
-<!-- LAYER 2: PLANET FLYBY -->
-<div id="planet-layer"></div>
-
-<!-- LAYER 3: COCKPIT FRAME -->
-<div id="cockpit-frame">
-  <!-- Canopy frame beams -->
-  <div class="canopy-top"></div>
-  <div class="canopy-bottom"></div>
-  <div class="canopy-left"></div>
-  <div class="canopy-right"></div>
-  <!-- Center spine -->
-  <div class="canopy-center-v"></div>
-  <!-- Horizontal cross-brace -->
-  <div class="canopy-cross-h"></div>
-  <!-- Diagonal support struts -->
-  <div class="strut-tl"></div>
-  <div class="strut-tr"></div>
-  <div class="strut-bl"></div>
-  <div class="strut-br"></div>
-  <!-- Corner brackets with rivets -->
-  <div class="corner-bracket corner-tl"><span class="rivet" style="top:8px;left:8px"></span></div>
-  <div class="corner-bracket corner-tr"><span class="rivet" style="top:8px;right:8px"></span></div>
-  <div class="corner-bracket corner-bl"><span class="rivet" style="bottom:8px;left:8px"></span></div>
-  <div class="corner-bracket corner-br"><span class="rivet" style="bottom:8px;right:8px"></span></div>
-  <!-- Glass reflection -->
-  <div class="glass-reflection"></div>
-</div>
-
-<!-- LAYER 3: SCAN LINES -->
-<div id="scanlines"></div>
-
-<!-- LAYER 3: VIGNETTE -->
-<div id="vignette"></div>
-
-<!-- LAYER 3: TARGETING RETICLE (drawn via canvas in JS) -->
-<canvas id="targeting-reticle" width="1920" height="1080"></canvas>
-
-<!-- LAYER 3: ISS OVERLAY DOT (cockpit view tracker) -->
-<div id="iss-overlay-dot"></div>
-<div id="iss-overlay-label">ISS</div>
+<!-- GALAGA GAME CANVAS -->
+<canvas id="galaga-canvas"></canvas>
 
 <!-- LAYER 4: TOP BAR -->
 <div id="top-bar">
@@ -1255,11 +828,11 @@ html, body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ═══════════════════════════════════════════════
-// MLCN SCIENCE MISSION CONTROL — ENGINE v3
-// "OPEN WINDSHIELD" COCKPIT
+// MLCN SCIENCE MISSION CONTROL — ENGINE
+// GALAGA CENTER EDITION
 // ═══════════════════════════════════════════════
 
-// ── SPACE HISTORY DATA (loaded from external file or inline) ──
+// ── SPACE HISTORY DATA ──
 const SPACE_HISTORY_INLINE = {
 "01-01": "1801 — Giuseppe Piazzi discovers Ceres, the first asteroid",
 "01-02": "1959 — Luna 1 launched by USSR, first spacecraft to reach vicinity of the Moon",
@@ -1629,7 +1202,6 @@ const SPACE_HISTORY_INLINE = {
 "12-31": "2004 — Cassini flies within 123 km of Saturn's moon Iapetus"
 };
 
-// Use external file if available, otherwise inline
 const SPACE_HISTORY = (typeof window.SPACE_HISTORY !== 'undefined') ? window.SPACE_HISTORY : SPACE_HISTORY_INLINE;
 
 // ── SCIENCE FACTS ──
@@ -1663,295 +1235,859 @@ const SCIENCE_FACTS = [
 
 
 // ═══════════════════════════════════════════════
-// TARGETING RETICLE — subtle crosshair in center
-// ═══════════════════════════════════════════════
-(function() {
-  const rc = document.getElementById('targeting-reticle');
-  rc.style.position = 'fixed';
-  rc.style.top = '0';
-  rc.style.left = '0';
-  rc.style.zIndex = '3';
-  rc.style.pointerEvents = 'none';
-  const rctx = rc.getContext('2d');
-
-  const cx = 960, cy = 420; // center of the "windshield" area (between top bar and bottom instruments)
-  const alpha = 0.12;
-
-  // Horizontal line
-  rctx.strokeStyle = `rgba(255,140,0,${alpha})`;
-  rctx.lineWidth = 1;
-  rctx.beginPath();
-  rctx.moveTo(cx - 80, cy);
-  rctx.lineTo(cx - 20, cy);
-  rctx.stroke();
-  rctx.beginPath();
-  rctx.moveTo(cx + 20, cy);
-  rctx.lineTo(cx + 80, cy);
-  rctx.stroke();
-
-  // Vertical line
-  rctx.beginPath();
-  rctx.moveTo(cx, cy - 80);
-  rctx.lineTo(cx, cy - 20);
-  rctx.stroke();
-  rctx.beginPath();
-  rctx.moveTo(cx, cy + 20);
-  rctx.lineTo(cx, cy + 80);
-  rctx.stroke();
-
-  // Small center circle
-  rctx.beginPath();
-  rctx.arc(cx, cy, 12, 0, Math.PI * 2);
-  rctx.strokeStyle = `rgba(255,140,0,${alpha * 0.7})`;
-  rctx.stroke();
-
-  // Outer circle ticks (compass-like)
-  rctx.strokeStyle = `rgba(255,140,0,${alpha * 0.5})`;
-  rctx.beginPath();
-  rctx.arc(cx, cy, 50, 0, Math.PI * 2);
-  rctx.stroke();
-})();
-
-
-// ═══════════════════════════════════════════════
-// STARFIELD CANVAS ENGINE (enhanced)
+// GALAGA AUTO-PLAY GAME ENGINE
 // ═══════════════════════════════════════════════
 
 (function() {
-  const canvas = document.getElementById('starfield-canvas');
+  const canvas = document.getElementById('galaga-canvas');
   const ctx = canvas.getContext('2d');
-  const W = 1920, H = 1080;
 
-  // ── STARS — 300 stars, 3 depth layers ──
-  const STAR_COUNT = 300;
+  // Internal game resolution
+  const W = 1560;
+  const H = 774;
+  canvas.width = W;
+  canvas.height = H;
+
+  // ── Game State ──
+  let score = 0;
+  let hiScore = 0;
+  let wave = 1;
+  let loop = 1;
+  let lives = 3;
+  let gameState = 'playing'; // 'playing', 'wave_announce', 'game_over', 'respawning'
+  let stateTimer = 0;
+  let fireTimer = 0;
+  let invincibleTimer = 0;
+
+  // ── Stars ──
+  const STAR_COUNT = 120;
   const stars = [];
-
-  function createStar(randomX) {
-    const depth = Math.random(); // 0 = far, 1 = near
-    return {
-      x: randomX ? Math.random() * W : W + Math.random() * 100,
-      y: Math.random() * H,
-      size: 0.4 + depth * 2.8,
-      speed: 0.12 + depth * 0.65,
-      opacity: 0.25 + depth * 0.75,
-      twinkleSpeed: 0.004 + Math.random() * 0.02,
-      twinklePhase: Math.random() * Math.PI * 2,
-      depth: depth
-    };
-  }
-
   for (let i = 0; i < STAR_COUNT; i++) {
-    stars.push(createStar(true));
-  }
-
-  // ── STREAK STARS (occasional fast bright streaks) ──
-  const streaks = [];
-  const MAX_STREAKS = 3;
-  let streakTimer = 0;
-
-  function createStreak() {
-    return {
-      x: W + 10,
-      y: 50 + Math.random() * (H - 100),
-      speed: 4 + Math.random() * 6,
-      length: 30 + Math.random() * 60,
-      opacity: 0.5 + Math.random() * 0.5,
-      life: 0
-    };
-  }
-
-  // ── PLANET SYSTEM ──
-  const planetLayer = document.getElementById('planet-layer');
-  const PLANET_DURATION = 60000; // 60 seconds per planet
-  const TOTAL_PLANETS = 10;
-  let currentPlanetIndex = -1;
-  let planetStartTime = 0;
-  let activePlanetEl = null;
-
-  const planetConfigs = [
-    { name: 'mercury', cls: 'planet-mercury', size: 220 },
-    { name: 'venus', cls: 'planet-venus', size: 320 },
-    { name: 'earth', cls: 'planet-earth', size: 340 },
-    { name: 'mars', cls: 'planet-mars', size: 280 },
-    { name: 'jupiter', cls: 'planet-jupiter', size: 520 },
-    { name: 'saturn', cls: 'planet-saturn', size: 400 },
-    { name: 'uranus', cls: 'planet-uranus', size: 320 },
-    { name: 'neptune', cls: 'planet-neptune', size: 310 },
-    { name: 'asteroids', cls: 'asteroid-field', size: 600 },
-    { name: 'nebula', cls: 'planet-nebula', size: 600 }
-  ];
-
-  function createPlanetElement(config) {
-    const el = document.createElement('div');
-    el.className = `planet ${config.cls}`;
-    // Center vertically in the windshield area (50px top bar to ~824px bottom instruments start)
-    const windshieldTop = 100;
-    const windshieldBottom = 750;
-    const planetSize = config.size;
-    const yMin = windshieldTop;
-    const yMax = Math.max(windshieldTop, windshieldBottom - planetSize);
-    const yPos = yMin + Math.random() * (yMax - yMin);
-    el.style.top = yPos + 'px';
-    el.style.left = (W + 200) + 'px';
-
-    if (config.name === 'asteroids') {
-      for (let i = 0; i < 15; i++) {
-        const ast = document.createElement('div');
-        ast.className = 'asteroid';
-        const s = 8 + Math.random() * 35;
-        ast.style.width = s + 'px';
-        ast.style.height = (s * (0.6 + Math.random() * 0.4)) + 'px';
-        ast.style.top = (Math.random() * 440) + 'px';
-        ast.style.left = (Math.random() * 540) + 'px';
-        ast.style.transform = `rotate(${Math.random() * 360}deg)`;
-        el.appendChild(ast);
-      }
-    }
-
-    planetLayer.appendChild(el);
-    return { el, yPos, startX: W + 200, config };
-  }
-
-  function showNextPlanet() {
-    if (activePlanetEl) {
-      const old = activePlanetEl;
-      old.el.style.opacity = '0';
-      setTimeout(() => {
-        if (old.el.parentNode) old.el.parentNode.removeChild(old.el);
-      }, 3500);
-    }
-
-    currentPlanetIndex = (currentPlanetIndex + 1) % TOTAL_PLANETS;
-    const config = planetConfigs[currentPlanetIndex];
-    activePlanetEl = createPlanetElement(config);
-    planetStartTime = performance.now();
-
-    requestAnimationFrame(() => {
-      activePlanetEl.el.style.opacity = '1';
+    stars.push({
+      x: Math.random() * W | 0,
+      y: Math.random() * H | 0,
+      speed: 0.2 + Math.random() * 0.8,
+      size: Math.random() < 0.3 ? 2 : 1,
+      brightness: 0.3 + Math.random() * 0.7
     });
   }
 
-  function updatePlanet(now) {
-    if (!activePlanetEl) return;
+  // ── Player Ship ──
+  const player = {
+    x: W / 2,
+    y: H - 60,
+    w: 28,
+    h: 30,
+    speed: 4.5,
+    targetX: W / 2,
+    alive: true
+  };
 
-    const elapsed = now - planetStartTime;
-    const progress = elapsed / PLANET_DURATION;
+  // ── Bullets ──
+  const playerBullets = [];
+  const enemyBullets = [];
+  const MAX_PLAYER_BULLETS = 12;
+  const MAX_ENEMY_BULLETS = 20;
 
-    if (progress >= 1) {
-      showNextPlanet();
-      return;
+  // ── Particles ──
+  const particles = [];
+  const MAX_PARTICLES = 50;
+
+  // ── Enemies ──
+  let enemies = [];
+  let formationX = 0;
+  let formationDir = 1;
+  let formationSpeed = 0.4;
+  let divingEnemies = [];
+  let diveTimer = 0;
+  let enemyFireTimer = 0;
+
+  // Enemy types
+  const ENEMY_TYPES = {
+    boss:   { hp: 2, points: 200, color: '#8844CC', w: 32, h: 26, row: 0 },
+    medium: { hp: 1, points: 100, color: '#FF4500', w: 24, h: 22, row: 1 },
+    small1: { hp: 1, points: 50,  color: '#2AADA0', w: 20, h: 18, row: 2 },
+    small2: { hp: 1, points: 50,  color: '#2AADA0', w: 20, h: 18, row: 3 }
+  };
+
+  // ── Wave Setup ──
+  function setupWave() {
+    enemies = [];
+    divingEnemies = [];
+
+    const cols = Math.min(5 + Math.floor(wave / 3), 10);
+    const rows = 4;
+    const spacingX = 52;
+    const spacingY = 44;
+    const startX = (W - (cols - 1) * spacingX) / 2;
+    const startY = 60;
+
+    const types = ['boss', 'medium', 'small1', 'small2'];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const type = ENEMY_TYPES[types[r]];
+        enemies.push({
+          type: types[r],
+          hp: type.hp,
+          points: type.points,
+          color: type.color,
+          w: type.w,
+          h: type.h,
+          // Formation position (relative)
+          fCol: c,
+          fRow: r,
+          homeX: startX + c * spacingX,
+          homeY: startY + r * spacingY,
+          x: startX + c * spacingX,
+          y: startY + r * spacingY,
+          alive: true,
+          diving: false,
+          divePhase: 0,
+          diveStartX: 0,
+          diveStartY: 0,
+          diveAngle: 0,
+          diveSpeed: 0,
+          hitFlash: 0
+        });
+      }
     }
 
-    // Drift from right to left through the CENTER open area
-    const startX = W + 300;
-    const endX = -700;
-    const x = startX + (endX - startX) * progress;
-    activePlanetEl.el.style.left = x + 'px';
+    formationSpeed = 0.4 + (wave - 1) * 0.08 + (loop - 1) * 0.2;
+    formationX = 0;
+    formationDir = 1;
+    diveTimer = 2000; // delay before first dive
+    enemyFireTimer = 0;
 
-    // 3-second fade in/out
-    let opacity = 1;
-    const fadeTime = 3000 / PLANET_DURATION; // ~5%
-    if (progress < fadeTime) opacity = progress / fadeTime;
-    else if (progress > (1 - fadeTime)) opacity = (1 - progress) / fadeTime;
-    activePlanetEl.el.style.opacity = Math.max(0, Math.min(1, opacity));
+    // Wave announcement
+    gameState = 'wave_announce';
+    stateTimer = 2000;
   }
 
-  // ── ANIMATION LOOP ──
-  let lastTime = 0;
-  function animate(now) {
-    const dt = now - lastTime;
-    lastTime = now;
+  // ── Draw Functions ──
 
+  function drawPlayer() {
+    if (!player.alive) return;
+
+    // Blink when invincible
+    if (invincibleTimer > 0 && (invincibleTimer % 200 > 100)) return;
+
+    const x = player.x | 0;
+    const y = player.y | 0;
+
+    ctx.save();
+    // Ship body — pointed triangle
+    ctx.fillStyle = '#FF8C00';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 15);          // nose
+    ctx.lineTo(x - 14, y + 15);     // bottom left
+    ctx.lineTo(x - 6, y + 10);      // inner left
+    ctx.lineTo(x, y + 12);          // center bottom
+    ctx.lineTo(x + 6, y + 10);      // inner right
+    ctx.lineTo(x + 14, y + 15);     // bottom right
+    ctx.closePath();
+    ctx.fill();
+
+    // Cockpit highlight
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 10);
+    ctx.lineTo(x - 4, y + 2);
+    ctx.lineTo(x + 4, y + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Engine glow
+    ctx.fillStyle = 'rgba(255,140,0,0.5)';
+    ctx.fillRect(x - 4, y + 12, 8, 4);
+    ctx.fillStyle = 'rgba(255,200,50,0.8)';
+    ctx.fillRect(x - 2, y + 13, 4, 2 + Math.random() * 3 | 0);
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    if (!e.alive) return;
+    const x = e.x | 0;
+    const y = e.y | 0;
+
+    const col = e.hitFlash > 0 ? '#FFFFFF' : e.color;
+
+    ctx.save();
+    ctx.fillStyle = col;
+
+    if (e.type === 'boss') {
+      // Butterfly boss — wider with wings
+      // Body center
+      ctx.fillRect(x - 4, y - 10, 8, 20);
+      // Wings
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y - 8);
+      ctx.lineTo(x - 16, y - 12);
+      ctx.lineTo(x - 16, y - 4);
+      ctx.lineTo(x - 12, y + 4);
+      ctx.lineTo(x - 4, y + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y - 8);
+      ctx.lineTo(x + 16, y - 12);
+      ctx.lineTo(x + 16, y - 4);
+      ctx.lineTo(x + 12, y + 4);
+      ctx.lineTo(x + 4, y + 6);
+      ctx.closePath();
+      ctx.fill();
+      // Eyes
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFFFFF' : '#FFD700';
+      ctx.fillRect(x - 3, y - 6, 2, 2);
+      ctx.fillRect(x + 1, y - 6, 2, 2);
+      // Lower wing tips
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 14, y + 2, 4, 6);
+      ctx.fillRect(x + 10, y + 2, 4, 6);
+    } else if (e.type === 'medium') {
+      // Diamond / hexagon shape
+      ctx.beginPath();
+      ctx.moveTo(x, y - 11);
+      ctx.lineTo(x + 12, y - 4);
+      ctx.lineTo(x + 12, y + 4);
+      ctx.lineTo(x, y + 11);
+      ctx.lineTo(x - 12, y + 4);
+      ctx.lineTo(x - 12, y - 4);
+      ctx.closePath();
+      ctx.fill();
+      // Inner mark
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFFFFF' : '#0A0A12';
+      ctx.fillRect(x - 3, y - 3, 6, 6);
+    } else {
+      // Small invader — rectangle with antennae
+      ctx.fillRect(x - 10, y - 6, 20, 12);
+      // Antennae
+      ctx.fillRect(x - 8, y - 10, 2, 4);
+      ctx.fillRect(x + 6, y - 10, 2, 4);
+      // Feet
+      ctx.fillRect(x - 10, y + 6, 4, 4);
+      ctx.fillRect(x + 6, y + 6, 4, 4);
+      // Eyes
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFFFFF' : '#0A0A12';
+      ctx.fillRect(x - 6, y - 3, 3, 3);
+      ctx.fillRect(x + 3, y - 3, 3, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawBullets() {
+    // Player bullets — amber rectangles
+    ctx.fillStyle = '#FF8C00';
+    for (let i = 0; i < playerBullets.length; i++) {
+      const b = playerBullets[i];
+      ctx.fillRect(b.x - 1 | 0, b.y - 4 | 0, 3, 8);
+    }
+    // Bright center
+    ctx.fillStyle = '#FFD700';
+    for (let i = 0; i < playerBullets.length; i++) {
+      const b = playerBullets[i];
+      ctx.fillRect(b.x | 0, b.y - 2 | 0, 1, 4);
+    }
+
+    // Enemy bullets — red dots
+    ctx.fillStyle = '#FF4500';
+    for (let i = 0; i < enemyBullets.length; i++) {
+      const b = enemyBullets[i];
+      ctx.beginPath();
+      ctx.arc(b.x | 0, b.y | 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawParticles() {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fillRect(p.x - p.size / 2 | 0, p.y - p.size / 2 | 0, p.size | 0, p.size | 0);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLives() {
+    for (let i = 0; i < lives; i++) {
+      const lx = 30 + i * 30;
+      const ly = H - 25;
+      ctx.fillStyle = '#FF8C00';
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 6);
+      ctx.lineTo(lx - 6, ly + 6);
+      ctx.lineTo(lx + 6, ly + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function drawScoreboard() {
+    // Score
+    ctx.textAlign = 'center';
+
+    // Labels
+    ctx.font = '12px "Share Tech Mono", monospace';
+    ctx.fillStyle = 'rgba(255,140,0,0.5)';
+    ctx.fillText('SCORE', W / 2 - 250, 22);
+    ctx.fillText('HI-SCORE', W / 2, 22);
+    ctx.fillText('WAVE', W / 2 + 250, 22);
+
+    // Values
+    ctx.font = '700 28px "Orbitron", monospace';
+    ctx.fillStyle = '#FF8C00';
+    ctx.fillText(score.toLocaleString(), W / 2 - 250, 48);
+    ctx.fillText(hiScore.toLocaleString(), W / 2, 48);
+
+    let waveText;
+    if (loop > 1) {
+      waveText = 'L' + loop + '-' + wave;
+    } else {
+      waveText = String(wave);
+    }
+    ctx.fillText(waveText, W / 2 + 250, 48);
+  }
+
+  function drawWaveAnnounce() {
+    if (gameState !== 'wave_announce') return;
+    const alpha = stateTimer > 1500 ? (2000 - stateTimer) / 500 :
+                  stateTimer < 500 ? stateTimer / 500 : 1;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.font = '700 48px "Orbitron", monospace';
+    ctx.fillStyle = '#FF8C00';
+    let text;
+    if (loop > 1) {
+      text = 'WAVE L' + loop + '-' + wave;
+    } else {
+      text = 'WAVE ' + wave;
+    }
+    ctx.fillText(text, W / 2, H / 2 - 20);
+
+    ctx.font = '16px "Share Tech Mono", monospace';
+    ctx.fillStyle = 'rgba(255,140,0,0.6)';
+    ctx.fillText('INCOMING HOSTILES', W / 2, H / 2 + 20);
+
+    ctx.restore();
+  }
+
+  function drawGameOver() {
+    if (gameState !== 'game_over') return;
+    const alpha = Math.min(1, (3000 - stateTimer) / 500);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.textAlign = 'center';
+    ctx.font = '700 56px "Orbitron", monospace';
+    ctx.fillStyle = '#FF4500';
+    ctx.fillText('GAME OVER', W / 2, H / 2 - 20);
+
+    ctx.font = '18px "Share Tech Mono", monospace';
+    ctx.fillStyle = 'rgba(255,140,0,0.7)';
+    ctx.fillText('FINAL SCORE: ' + score.toLocaleString(), W / 2, H / 2 + 25);
+    ctx.restore();
+  }
+
+  // ── Spawn Functions ──
+
+  function spawnExplosion(x, y, color, count, sizeMax) {
+    for (let i = 0; i < count && particles.length < MAX_PARTICLES; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 3;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2 + Math.random() * sizeMax,
+        alpha: 1,
+        decay: 0.02 + Math.random() * 0.03,
+        color: color
+      });
+    }
+  }
+
+  function firePlayerBullet() {
+    if (playerBullets.length >= MAX_PLAYER_BULLETS) return;
+    if (!player.alive) return;
+    playerBullets.push({
+      x: player.x,
+      y: player.y - 16,
+      vy: -10
+    });
+  }
+
+  function fireEnemyBullet(ex, ey) {
+    if (enemyBullets.length >= MAX_ENEMY_BULLETS) return;
+    const dx = player.x - ex;
+    const dy = player.y - ey;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const speed = 3 + Math.random() * 1.5;
+    enemyBullets.push({
+      x: ex,
+      y: ey,
+      vx: (dx / dist) * speed * (0.7 + Math.random() * 0.6),
+      vy: (dy / dist) * speed * (0.7 + Math.random() * 0.3) + 1
+    });
+  }
+
+  // ── Dive Logic ──
+
+  function startDive(enemy) {
+    if (enemy.diving || !enemy.alive) return;
+    enemy.diving = true;
+    enemy.divePhase = 0;
+    enemy.diveStartX = enemy.x;
+    enemy.diveStartY = enemy.y;
+    // Aim roughly at the player's position, with some arc
+    enemy.diveAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+    enemy.diveSpeed = 2.5 + Math.random() * 2 + (wave - 1) * 0.15;
+    divingEnemies.push(enemy);
+  }
+
+  function updateDivingEnemy(e, dt) {
+    e.divePhase += dt * 0.001;
+
+    if (e.divePhase < 1.2) {
+      // Swoop down with sine curve
+      const t = e.divePhase / 1.2;
+      const arcX = Math.sin(t * Math.PI * 2) * 120;
+      const progress = t;
+      e.x = e.diveStartX + arcX + (player.x - e.diveStartX) * progress * 0.3;
+      e.y = e.diveStartY + progress * (H + 50 - e.diveStartY);
+    }
+
+    // Fire during dive
+    if (e.divePhase > 0.3 && Math.random() < 0.02) {
+      fireEnemyBullet(e.x, e.y);
+    }
+
+    // Off screen? Return to formation
+    if (e.y > H + 30 || e.x < -50 || e.x > W + 50) {
+      e.diving = false;
+      e.x = e.homeX + formationX;
+      e.y = e.homeY;
+      const idx = divingEnemies.indexOf(e);
+      if (idx >= 0) divingEnemies.splice(idx, 1);
+    }
+  }
+
+  // ── AI Player Logic ──
+
+  function updateAI(dt) {
+    if (!player.alive) return;
+
+    // Find the most urgent threat
+    let targetX = W / 2;
+    let dodging = false;
+
+    // Check for incoming enemy bullets — dodge reflex
+    let closestBulletDist = Infinity;
+    let closestBullet = null;
+
+    for (let i = 0; i < enemyBullets.length; i++) {
+      const b = enemyBullets[i];
+      // Only worry about bullets that are heading downward and somewhat near
+      if (b.vy > 0) {
+        const dx = b.x - player.x;
+        const dy = b.y - player.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        // Check if bullet is close and heading toward us
+        if (dist < 120 && dy < 0 && dy > -200) {
+          // Predict if bullet will hit
+          const timeToReach = -dy / (b.vy || 1);
+          const futureX = b.x + (b.vx || 0) * timeToReach;
+          if (Math.abs(futureX - player.x) < 30) {
+            if (dist < closestBulletDist) {
+              closestBulletDist = dist;
+              closestBullet = b;
+            }
+          }
+        }
+      }
+    }
+
+    // 85% chance to dodge successfully
+    if (closestBullet && Math.random() < 0.85) {
+      dodging = true;
+      // Dodge away from bullet
+      if (closestBullet.x > player.x) {
+        targetX = player.x - 60 - Math.random() * 40;
+      } else {
+        targetX = player.x + 60 + Math.random() * 40;
+      }
+    }
+
+    if (!dodging) {
+      // Aim at nearest diving enemy
+      let nearestDiveDist = Infinity;
+      let nearestDive = null;
+      for (let i = 0; i < divingEnemies.length; i++) {
+        const e = divingEnemies[i];
+        if (!e.alive) continue;
+        const dist = Math.abs(e.x - player.x) + Math.abs(e.y - player.y) * 0.3;
+        if (dist < nearestDiveDist) {
+          nearestDiveDist = dist;
+          nearestDive = e;
+        }
+      }
+
+      if (nearestDive) {
+        // Lead the target slightly
+        targetX = nearestDive.x + (nearestDive.x - nearestDive.diveStartX) * 0.2;
+      } else {
+        // Aim at the center of the formation, favoring bottom rows
+        let totalX = 0;
+        let count = 0;
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (e.alive && !e.diving) {
+            totalX += e.x;
+            count++;
+          }
+        }
+        if (count > 0) {
+          targetX = totalX / count;
+        }
+      }
+
+      // Add some randomness to make it look human
+      targetX += (Math.random() - 0.5) * 20;
+    }
+
+    // Clamp
+    targetX = Math.max(20, Math.min(W - 20, targetX));
+    player.targetX = targetX;
+
+    // Move toward target with smooth acceleration
+    const dx = player.targetX - player.x;
+    const moveSpeed = player.speed + Math.random() * 0.5;
+    if (Math.abs(dx) > 2) {
+      player.x += Math.sign(dx) * Math.min(Math.abs(dx), moveSpeed);
+    }
+
+    // Fire automatically
+    fireTimer -= dt;
+    if (fireTimer <= 0) {
+      firePlayerBullet();
+      fireTimer = 150 + Math.random() * 80;
+    }
+  }
+
+  // ── Collision Detection ──
+
+  function checkCollisions() {
+    // Player bullets vs enemies
+    for (let bi = playerBullets.length - 1; bi >= 0; bi--) {
+      const b = playerBullets[bi];
+      for (let ei = 0; ei < enemies.length; ei++) {
+        const e = enemies[ei];
+        if (!e.alive) continue;
+        if (b.x > e.x - e.w / 2 && b.x < e.x + e.w / 2 &&
+            b.y > e.y - e.h / 2 && b.y < e.y + e.h / 2) {
+          // Hit!
+          e.hp--;
+          e.hitFlash = 100;
+          playerBullets.splice(bi, 1);
+          if (e.hp <= 0) {
+            e.alive = false;
+            let pts = e.points;
+            if (e.diving) pts += 150; // Diving bonus
+            score += pts;
+            if (score > hiScore) hiScore = score;
+            spawnExplosion(e.x, e.y, '#FF8C00', 10, 4);
+            // Remove from diving if applicable
+            const divIdx = divingEnemies.indexOf(e);
+            if (divIdx >= 0) divingEnemies.splice(divIdx, 1);
+          }
+          break;
+        }
+      }
+    }
+
+    // Enemy bullets vs player
+    if (player.alive && invincibleTimer <= 0) {
+      for (let bi = enemyBullets.length - 1; bi >= 0; bi--) {
+        const b = enemyBullets[bi];
+        if (b.x > player.x - 12 && b.x < player.x + 12 &&
+            b.y > player.y - 14 && b.y < player.y + 14) {
+          // Player hit
+          enemyBullets.splice(bi, 1);
+          playerHit();
+          break;
+        }
+      }
+    }
+
+    // Diving enemies vs player
+    if (player.alive && invincibleTimer <= 0) {
+      for (let i = 0; i < divingEnemies.length; i++) {
+        const e = divingEnemies[i];
+        if (!e.alive) continue;
+        const dx = Math.abs(e.x - player.x);
+        const dy = Math.abs(e.y - player.y);
+        if (dx < (e.w / 2 + 10) && dy < (e.h / 2 + 10)) {
+          // Collision!
+          e.alive = false;
+          spawnExplosion(e.x, e.y, '#FF8C00', 8, 4);
+          const divIdx = divingEnemies.indexOf(e);
+          if (divIdx >= 0) divingEnemies.splice(divIdx, 1);
+          playerHit();
+          break;
+        }
+      }
+    }
+  }
+
+  function playerHit() {
+    lives--;
+    spawnExplosion(player.x, player.y, '#FF4500', 12, 6);
+    player.alive = false;
+
+    if (lives <= 0) {
+      gameState = 'game_over';
+      stateTimer = 3000;
+    } else {
+      gameState = 'respawning';
+      stateTimer = 1500;
+    }
+  }
+
+  function respawnPlayer() {
+    player.alive = true;
+    player.x = W / 2;
+    player.y = H - 60;
+    invincibleTimer = 2000;
+    gameState = 'playing';
+  }
+
+  function resetGame() {
+    score = 0;
+    wave = 1;
+    loop = 1;
+    lives = 3;
+    player.alive = true;
+    player.x = W / 2;
+    player.y = H - 60;
+    invincibleTimer = 0;
+    playerBullets.length = 0;
+    enemyBullets.length = 0;
+    particles.length = 0;
+    divingEnemies.length = 0;
+    setupWave();
+  }
+
+  // ── Main Update ──
+
+  function update(dt) {
+    // Update state timers
+    if (stateTimer > 0) {
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        if (gameState === 'wave_announce') {
+          gameState = 'playing';
+        } else if (gameState === 'game_over') {
+          resetGame();
+          return;
+        } else if (gameState === 'respawning') {
+          respawnPlayer();
+        }
+      }
+    }
+
+    // Stars
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.y += s.speed;
+      if (s.y > H) {
+        s.y = 0;
+        s.x = Math.random() * W | 0;
+      }
+    }
+
+    // Update invincibility
+    if (invincibleTimer > 0) invincibleTimer -= dt;
+
+    // AI & player
+    if (gameState === 'playing' || gameState === 'wave_announce') {
+      updateAI(dt);
+    }
+
+    // Update formation
+    formationX += formationDir * formationSpeed;
+    // Check bounds — find the leftmost and rightmost alive non-diving enemy
+    let minEX = W, maxEX = 0;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (e.alive && !e.diving) {
+        const ex = e.homeX + formationX;
+        if (ex < minEX) minEX = ex;
+        if (ex > maxEX) maxEX = ex;
+      }
+    }
+    if (maxEX > W - 40) formationDir = -1;
+    if (minEX < 40) formationDir = 1;
+
+    // Update enemy positions
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e.alive) continue;
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+
+      if (!e.diving) {
+        e.x = e.homeX + formationX;
+        e.y = e.homeY;
+      }
+    }
+
+    // Diving enemies update
+    for (let i = divingEnemies.length - 1; i >= 0; i--) {
+      updateDivingEnemy(divingEnemies[i], dt);
+    }
+
+    // Trigger new dives
+    if (gameState === 'playing') {
+      diveTimer -= dt;
+      if (diveTimer <= 0) {
+        // Pick a random alive non-diving enemy
+        const candidates = enemies.filter(e => e.alive && !e.diving);
+        if (candidates.length > 0) {
+          const picker = candidates[Math.random() * candidates.length | 0];
+          startDive(picker);
+          // Sometimes dive in pairs
+          if (Math.random() < 0.3 && candidates.length > 1) {
+            const picker2 = candidates.filter(e => e !== picker);
+            if (picker2.length > 0) {
+              startDive(picker2[Math.random() * picker2.length | 0]);
+            }
+          }
+        }
+        diveTimer = 1200 + Math.random() * 2000 - wave * 50;
+        diveTimer = Math.max(400, diveTimer);
+      }
+
+      // Enemy formation fire
+      enemyFireTimer -= dt;
+      if (enemyFireTimer <= 0) {
+        const shooters = enemies.filter(e => e.alive && !e.diving);
+        if (shooters.length > 0) {
+          const shooter = shooters[Math.random() * shooters.length | 0];
+          fireEnemyBullet(shooter.x, shooter.y);
+        }
+        enemyFireTimer = 800 + Math.random() * 1500 - wave * 30;
+        enemyFireTimer = Math.max(300, enemyFireTimer);
+      }
+    }
+
+    // Player bullets update
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+      const b = playerBullets[i];
+      b.y += b.vy;
+      if (b.y < -10) {
+        playerBullets.splice(i, 1);
+      }
+    }
+
+    // Enemy bullets update
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+      const b = enemyBullets[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.y > H + 10 || b.y < -10 || b.x < -10 || b.x > W + 10) {
+        enemyBullets.splice(i, 1);
+      }
+    }
+
+    // Particles update
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= p.decay;
+      p.size *= 0.97;
+      if (p.alpha <= 0 || p.size < 0.5) {
+        particles.splice(i, 1);
+      }
+    }
+
+    // Collisions
+    if (gameState === 'playing') {
+      checkCollisions();
+    }
+
+    // Check wave complete
+    const aliveCount = enemies.filter(e => e.alive).length;
+    if (aliveCount === 0 && gameState === 'playing') {
+      wave++;
+      if (wave > 10) {
+        wave = 1;
+        loop++;
+      }
+      // Clear remaining bullets
+      enemyBullets.length = 0;
+      divingEnemies.length = 0;
+      setupWave();
+    }
+  }
+
+  // ── Main Render ──
+
+  function render() {
     // Clear
     ctx.fillStyle = '#0A0A12';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle radial gradient for depth
-    const grad = ctx.createRadialGradient(W/2, H * 0.38, 80, W/2, H * 0.38, 950);
-    grad.addColorStop(0, 'rgba(18, 18, 45, 1)');
-    grad.addColorStop(1, 'rgba(10, 10, 18, 1)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Draw stars
+    // Stars
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      s.x -= s.speed;
-      s.twinklePhase += s.twinkleSpeed;
-
-      if (s.x < -5) {
-        stars[i] = createStar(false);
-        stars[i].x = W + Math.random() * 50;
-        continue;
-      }
-
-      const twinkle = 0.5 + 0.5 * Math.sin(s.twinklePhase);
-      const alpha = s.opacity * twinkle;
-
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.fill();
-
-      // Glow on larger near stars
-      if (s.size > 1.8) {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(200, 220, 255, ${alpha * 0.12})`; 
-        ctx.fill();
-      }
+      ctx.fillStyle = `rgba(255,255,255,${s.brightness * 0.7})`;
+      ctx.fillRect(s.x, s.y | 0, s.size, s.size);
     }
 
-    // ── STREAK STARS ──
-    streakTimer += dt || 16;
-    if (streakTimer > 3000 + Math.random() * 5000 && streaks.length < MAX_STREAKS) {
-      streaks.push(createStreak());
-      streakTimer = 0;
+    // Enemies
+    for (let i = 0; i < enemies.length; i++) {
+      drawEnemy(enemies[i]);
     }
 
-    for (let i = streaks.length - 1; i >= 0; i--) {
-      const sk = streaks[i];
-      sk.x -= sk.speed;
-      sk.life += dt || 16;
+    // Player
+    drawPlayer();
 
-      if (sk.x < -sk.length) {
-        streaks.splice(i, 1);
-        continue;
-      }
+    // Bullets
+    drawBullets();
 
-      const fadeIn = Math.min(1, sk.life / 200);
-      const a = sk.opacity * fadeIn;
+    // Particles
+    drawParticles();
 
-      const grd = ctx.createLinearGradient(sk.x + sk.length, sk.y, sk.x, sk.y);
-      grd.addColorStop(0, `rgba(255, 255, 255, 0)`);
-      grd.addColorStop(1, `rgba(255, 255, 255, ${a})`);
-      ctx.strokeStyle = grd;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(sk.x, sk.y);
-      ctx.lineTo(sk.x + sk.length, sk.y);
-      ctx.stroke();
-    }
+    // UI
+    drawScoreboard();
+    drawLives();
 
-    // Update planet position
-    updatePlanet(now);
-
-    requestAnimationFrame(animate);
+    // Overlays
+    drawWaveAnnounce();
+    drawGameOver();
   }
 
-  // Start
-  showNextPlanet();
-  requestAnimationFrame(animate);
+  // ── Game Loop ──
 
-  // Memory leak prevention: clean up old planet elements
-  setInterval(() => {
-    const planets = planetLayer.children;
-    for (let i = planets.length - 1; i >= 0; i--) {
-      if (planets[i] !== activePlanetEl?.el && getComputedStyle(planets[i]).opacity === '0') {
-        planets[i].remove();
-      }
-    }
-  }, 30000);
+  let lastTime = 0;
+
+  function gameLoop(now) {
+    const dt = Math.min(now - lastTime, 50); // Cap dt to avoid spiral of death
+    lastTime = now;
+
+    update(dt);
+    render();
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // ── Start ──
+  setupWave();
+  requestAnimationFrame(function(now) {
+    lastTime = now;
+    gameLoop(now);
+  });
 })();
 
 
@@ -1983,13 +2119,11 @@ updateClock();
 // ═══════════════════════════════════════════════
 
 function updateTelemetry() {
-  // Last moonwalk: December 14, 1972
   const lastMoonwalk = new Date('1972-12-14T00:00:00Z');
   const now = new Date();
   const daysSince = Math.floor((now - lastMoonwalk) / (1000 * 60 * 60 * 24));
   document.getElementById('telem-moonwalk').textContent = daysSince.toLocaleString();
 
-  // ISS orbits today (ISS completes ~15.5 orbits/day)
   const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
   const orbitsToday = Math.floor(utcHours / (24 / 15.5));
   document.getElementById('telem-orbits').textContent = orbitsToday;
@@ -2036,7 +2170,6 @@ setInterval(updateThisDay, 60000);
 let issMap, issMarker, issTrail;
 const issTrailCoords = [];
 const MAX_TRAIL = 200;
-let lastISSLat = 0, lastISSLon = 0;
 
 function initISSMap() {
   issMap = L.map('iss-map', {
@@ -2099,14 +2232,13 @@ async function fetchISS() {
     flashValue('iss-lat');
     flashValue('iss-lon');
 
-    lastISSLat = parseFloat(data.latitude);
-    lastISSLon = parseFloat(data.longitude);
+    const issLat = parseFloat(data.latitude);
+    const issLon = parseFloat(data.longitude);
 
-    const pos = [lastISSLat, lastISSLon];
+    const pos = [issLat, issLon];
     issMarker.setLatLng(pos);
     issMap.panTo(pos, { animate: true, duration: 1 });
 
-    // Trail
     issTrailCoords.push(pos);
     if (issTrailCoords.length > MAX_TRAIL) issTrailCoords.shift();
 
@@ -2119,27 +2251,9 @@ async function fetchISS() {
     }
     issTrail.setLatLngs(segments.length > 1 ? segments : issTrailCoords);
 
-    // Update ISS overlay dot position in main view
-    updateISSOverlay(lastISSLat, lastISSLon);
-
   } catch(e) {
     console.warn('ISS fetch error:', e);
   }
-}
-
-function updateISSOverlay(lat, lon) {
-  const dot = document.getElementById('iss-overlay-dot');
-  const label = document.getElementById('iss-overlay-label');
-  // Map lat/lon to screen position within the windshield area
-  // Windshield: x 180-1740, y 50-824
-  const x = 180 + ((lon + 180) / 360) * (1740 - 180);
-  const y = 50 + ((90 - lat) / 180) * (774);
-  dot.style.left = (x - 5) + 'px';
-  dot.style.top = (y - 5) + 'px';
-  dot.style.display = 'block';
-  label.style.left = (x + 8) + 'px';
-  label.style.top = (y - 4) + 'px';
-  label.style.display = 'block';
 }
 
 initISSMap();
@@ -2387,7 +2501,6 @@ async function fetchQuakes() {
       else if (m >= 4) magDotClass = 'mag-dot-orange';
       else if (m >= 2) magDotClass = 'mag-dot-amber';
 
-      // Compact: "M2.5 — Alaska — 12min"
       const shortPlace = place.length > 20 ? place.substring(0, 20) + '…' : place;
 
       const div = document.createElement('div');
