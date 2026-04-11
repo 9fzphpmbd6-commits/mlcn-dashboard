@@ -223,10 +223,10 @@ html, body {
 .canopy-top {
   position: absolute;
   top: 48px; left: 178px; right: 178px;
-  height: 8px;
-  background: linear-gradient(180deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
-  border-bottom: 1px solid rgba(255,140,0,0.25);
-  box-shadow: 0 2px 12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+  height: 14px;
+  background: linear-gradient(180deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
+  border-bottom: 2px solid rgba(255,140,0,0.45);
+  box-shadow: 0 3px 20px rgba(255,140,0,0.12), 0 2px 12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.1);
   z-index: 10;
 }
 
@@ -234,10 +234,10 @@ html, body {
 .canopy-bottom {
   position: absolute;
   bottom: 258px; left: 178px; right: 178px;
-  height: 10px;
-  background: linear-gradient(0deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
-  border-top: 1px solid rgba(255,140,0,0.2);
-  box-shadow: 0 -2px 12px rgba(0,0,0,0.8), inset 0 -1px 0 rgba(255,255,255,0.05);
+  height: 14px;
+  background: linear-gradient(0deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
+  border-top: 2px solid rgba(255,140,0,0.45);
+  box-shadow: 0 -3px 20px rgba(255,140,0,0.12), 0 -2px 12px rgba(0,0,0,0.9), inset 0 -1px 0 rgba(255,255,255,0.1);
   z-index: 10;
 }
 
@@ -245,10 +245,10 @@ html, body {
 .canopy-left {
   position: absolute;
   top: 48px; left: 178px;
-  width: 8px; height: calc(100% - 48px - 258px);
-  background: linear-gradient(90deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
-  border-right: 1px solid rgba(255,140,0,0.2);
-  box-shadow: 2px 0 12px rgba(0,0,0,0.8), inset 1px 0 0 rgba(255,255,255,0.05);
+  width: 14px; height: calc(100% - 48px - 258px);
+  background: linear-gradient(90deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
+  border-right: 2px solid rgba(255,140,0,0.4);
+  box-shadow: 3px 0 20px rgba(255,140,0,0.1), 2px 0 12px rgba(0,0,0,0.9), inset 1px 0 0 rgba(255,255,255,0.1);
   z-index: 10;
 }
 
@@ -256,77 +256,81 @@ html, body {
 .canopy-right {
   position: absolute;
   top: 48px; right: 178px;
-  width: 8px; height: calc(100% - 48px - 258px);
-  background: linear-gradient(-90deg, #2a2a3a 0%, #1a1a28 40%, #0e0e1a 100%);
-  border-left: 1px solid rgba(255,140,0,0.2);
-  box-shadow: -2px 0 12px rgba(0,0,0,0.8), inset -1px 0 0 rgba(255,255,255,0.05);
+  width: 14px; height: calc(100% - 48px - 258px);
+  background: linear-gradient(-90deg, #4a4a5e 0%, #2e2e42 40%, #1e1e30 100%);
+  border-left: 2px solid rgba(255,140,0,0.4);
+  box-shadow: -3px 0 20px rgba(255,140,0,0.1), -2px 0 12px rgba(0,0,0,0.9), inset -1px 0 0 rgba(255,255,255,0.1);
   z-index: 10;
 }
 
-/* Center vertical strut — thin dividing line like a canopy spine */
+/* Center vertical strut — canopy spine */
 .canopy-center-v {
   position: absolute;
-  top: 56px; left: 50%;
-  width: 3px; height: calc(100% - 56px - 268px);
+  top: 62px; left: 50%;
+  width: 5px; height: calc(100% - 62px - 272px);
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #2a2a3a, #1a1a28 50%, #2a2a3a);
-  border-left: 1px solid rgba(255,140,0,0.12);
-  box-shadow: 0 0 8px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, #4a4a5e, #2e2e42 50%, #4a4a5e);
+  border-left: 1px solid rgba(255,140,0,0.25);
+  border-right: 1px solid rgba(255,140,0,0.15);
+  box-shadow: 0 0 14px rgba(255,140,0,0.08), 0 0 8px rgba(0,0,0,0.8);
   z-index: 10;
-  opacity: 0.7;
 }
 
-/* Diagonal corner struts — like fighter canopy support beams */
+/* Diagonal corner struts — fighter canopy support beams */
 .strut-tl {
   position: absolute;
-  top: 56px; left: 186px;
-  width: 200px; height: 3px;
-  background: linear-gradient(90deg, #2a2a3a, transparent);
-  transform: rotate(35deg);
+  top: 62px; left: 192px;
+  width: 260px; height: 5px;
+  background: linear-gradient(90deg, #4a4a5e, #3a3a50 40%, transparent);
+  transform: rotate(32deg);
   transform-origin: top left;
-  border-bottom: 1px solid rgba(255,140,0,0.15);
+  border-bottom: 1px solid rgba(255,140,0,0.3);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.7);
   z-index: 10;
 }
 .strut-tr {
   position: absolute;
-  top: 56px; right: 186px;
-  width: 200px; height: 3px;
-  background: linear-gradient(-90deg, #2a2a3a, transparent);
-  transform: rotate(-35deg);
+  top: 62px; right: 192px;
+  width: 260px; height: 5px;
+  background: linear-gradient(-90deg, #4a4a5e, #3a3a50 40%, transparent);
+  transform: rotate(-32deg);
   transform-origin: top right;
-  border-bottom: 1px solid rgba(255,140,0,0.15);
+  border-bottom: 1px solid rgba(255,140,0,0.3);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.7);
   z-index: 10;
 }
 .strut-bl {
   position: absolute;
-  bottom: 268px; left: 186px;
-  width: 200px; height: 3px;
-  background: linear-gradient(90deg, #2a2a3a, transparent);
-  transform: rotate(-35deg);
+  bottom: 272px; left: 192px;
+  width: 260px; height: 5px;
+  background: linear-gradient(90deg, #4a4a5e, #3a3a50 40%, transparent);
+  transform: rotate(-32deg);
   transform-origin: bottom left;
-  border-top: 1px solid rgba(255,140,0,0.15);
+  border-top: 1px solid rgba(255,140,0,0.3);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.7);
   z-index: 10;
 }
 .strut-br {
   position: absolute;
-  bottom: 268px; right: 186px;
-  width: 200px; height: 3px;
-  background: linear-gradient(-90deg, #2a2a3a, transparent);
-  transform: rotate(35deg);
+  bottom: 272px; right: 192px;
+  width: 260px; height: 5px;
+  background: linear-gradient(-90deg, #4a4a5e, #3a3a50 40%, transparent);
+  transform: rotate(32deg);
   transform-origin: bottom right;
-  border-top: 1px solid rgba(255,140,0,0.15);
+  border-top: 1px solid rgba(255,140,0,0.3);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.7);
   z-index: 10;
 }
 
-/* Horizontal cross-strut at 1/3 height — like a cockpit brace */
+/* Horizontal cross-strut — cockpit brace */
 .canopy-cross-h {
   position: absolute;
-  top: 300px; left: 186px; right: 186px;
-  height: 3px;
-  background: linear-gradient(90deg, #2a2a3a, #1a1a28 30%, transparent 50%, #1a1a28 70%, #2a2a3a);
-  border-bottom: 1px solid rgba(255,140,0,0.1);
+  top: 310px; left: 192px; right: 192px;
+  height: 4px;
+  background: linear-gradient(90deg, #4a4a5e, #3a3a50 25%, transparent 50%, #3a3a50 75%, #4a4a5e);
+  border-bottom: 1px solid rgba(255,140,0,0.2);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.6);
   z-index: 10;
-  opacity: 0.6;
 }
 
 /* Corner bracket BOLTS — small amber squares at frame intersections */
@@ -339,7 +343,7 @@ html, body {
   content: '';
   position: absolute;
   background: var(--amber);
-  opacity: 0.55;
+  opacity: 0.8;
 }
 /* Also add a rivet dot */
 .corner-bracket .rivet {
@@ -351,20 +355,20 @@ html, body {
 }
 
 .corner-tl { top: 52px; left: 182px; }
-.corner-tl::before { top: 0; left: 0; width: 30px; height: 3px; }
-.corner-tl::after { top: 0; left: 0; width: 3px; height: 30px; }
+.corner-tl::before { top: 0; left: 0; width: 40px; height: 3px; }
+.corner-tl::after { top: 0; left: 0; width: 3px; height: 40px; }
 
 .corner-tr { top: 52px; right: 182px; }
-.corner-tr::before { top: 0; right: 0; width: 30px; height: 3px; }
-.corner-tr::after { top: 0; right: 0; width: 3px; height: 30px; }
+.corner-tr::before { top: 0; right: 0; width: 40px; height: 3px; }
+.corner-tr::after { top: 0; right: 0; width: 3px; height: 40px; }
 
 .corner-bl { bottom: 262px; left: 182px; }
-.corner-bl::before { bottom: 0; left: 0; width: 30px; height: 3px; }
-.corner-bl::after { bottom: 0; left: 0; width: 3px; height: 30px; }
+.corner-bl::before { bottom: 0; left: 0; width: 40px; height: 3px; }
+.corner-bl::after { bottom: 0; left: 0; width: 3px; height: 40px; }
 
 .corner-br { bottom: 262px; right: 182px; }
-.corner-br::before { bottom: 0; right: 0; width: 30px; height: 3px; }
-.corner-br::after { bottom: 0; right: 0; width: 3px; height: 30px; }
+.corner-br::before { bottom: 0; right: 0; width: 40px; height: 3px; }
+.corner-br::after { bottom: 0; right: 0; width: 3px; height: 40px; }
 
 /* Windshield glass reflection — subtle sweep */
 .glass-reflection {
