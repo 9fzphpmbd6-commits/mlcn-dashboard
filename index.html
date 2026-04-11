@@ -798,7 +798,8 @@ html, body {
   <div id="bottom-center">
     <div class="section-label">◆ APOD — ASTRONOMY PICTURE OF THE DAY</div>
     <div id="apod-container">
-      <div class="apod-placeholder">LOADING IMAGERY...</div>
+      <img class="apod-image" src="alien_placeholder.jpg" alt="MLCN Space Alien" id="apod-fallback-img">
+      <div class="apod-title" id="apod-fallback-title">MLCN Field Agent — Standing By</div>
     </div>
   </div>
 
@@ -2447,7 +2448,7 @@ async function fetchAPOD() {
     const container = document.getElementById('apod-container');
     if (data.media_type === 'image') {
       container.innerHTML = `
-        <img class="apod-image" src="${data.url}" alt="${data.title}" onerror="this.parentElement.innerHTML='<div class=apod-placeholder>IMAGE UNAVAILABLE</div>'">
+        <img class="apod-image" src="${data.url}" alt="${data.title}" onerror="this.src='alien_placeholder.jpg'">
         <div class="apod-title">${data.title}</div>
       `;
       apodLoaded = true;
