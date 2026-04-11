@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920">
-<title>MLCN Science Mission Control — Cockpit Dashboard v2</title>
+<title>MLCN Science Mission Control — Cockpit Dashboard v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 /* ═══════════════════════════════════════════════
-   MLCN SCIENCE MISSION CONTROL — COCKPIT HUD v2
+   MLCN SCIENCE MISSION CONTROL — COCKPIT v3
+   "OPEN WINDSHIELD" LAYOUT
    ═══════════════════════════════════════════════ */
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -19,11 +20,13 @@
   --amber: #FF8C00;
   --amber-light: #FFB347;
   --amber-bright: #FFD700;
+  --amber-dim: rgba(255,140,0,0.6);
   --red-alert: #FF4500;
   --bg-dark: #0A0A12;
-  --bg-panel: rgba(10, 10, 18, 0.85);
-  --border-amber: rgba(255, 140, 0, 0.4);
-  --glow-amber: rgba(255, 140, 0, 0.15);
+  --bg-panel: rgba(10, 10, 18, 0.75);
+  --bg-panel-solid: rgba(10, 10, 18, 0.88);
+  --border-amber: rgba(255, 140, 0, 0.35);
+  --glow-amber: rgba(255, 140, 0, 0.12);
   --glow-amber-strong: rgba(255, 140, 0, 0.3);
   --font-display: 'Orbitron', monospace;
   --font-mono: 'Share Tech Mono', monospace;
@@ -41,20 +44,20 @@ html, body {
   line-height: 1.4;
 }
 
-/* ── CANVAS BACKGROUND ── */
+/* ═══════════════ LAYER 1: STARFIELD CANVAS ═══════════════ */
 #starfield-canvas {
   position: fixed;
   top: 0; left: 0;
   width: 1920px; height: 1080px;
-  z-index: 0;
+  z-index: 1;
 }
 
-/* ── PLANET LAYER ── */
+/* ═══════════════ LAYER 2: PLANET FLYBY ═══════════════ */
 #planet-layer {
   position: fixed;
   top: 0; left: 0;
   width: 1920px; height: 1080px;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   overflow: hidden;
 }
@@ -63,121 +66,126 @@ html, body {
   position: absolute;
   border-radius: 50%;
   opacity: 0;
-  transition: opacity 2s ease;
+  transition: opacity 3s ease;
   will-change: transform, opacity;
 }
 
 /* Mercury */
 .planet-mercury {
-  width: 180px; height: 180px;
+  width: 220px; height: 220px;
   background: radial-gradient(circle at 35% 35%, #b0b0b0 0%, #888 30%, #666 60%, #444 100%);
-  box-shadow: 0 0 30px rgba(180,180,180,0.2), inset -20px -10px 30px rgba(0,0,0,0.5);
+  box-shadow: 0 0 40px rgba(180,180,180,0.25), inset -25px -12px 35px rgba(0,0,0,0.5);
 }
 .planet-mercury::after {
   content: ''; position: absolute; border-radius: 50%;
-  width: 20px; height: 20px; top: 40px; left: 60px;
-  background: rgba(0,0,0,0.2); box-shadow: 30px 20px 0 8px rgba(0,0,0,0.15), -10px 50px 0 5px rgba(0,0,0,0.12);
+  width: 24px; height: 24px; top: 48px; left: 72px;
+  background: rgba(0,0,0,0.2); box-shadow: 36px 24px 0 10px rgba(0,0,0,0.15), -12px 60px 0 6px rgba(0,0,0,0.12);
 }
 
 /* Venus */
 .planet-venus {
-  width: 250px; height: 250px;
+  width: 320px; height: 320px;
   background: radial-gradient(circle at 40% 40%, #ffeebb 0%, #eedd99 30%, #ccbb77 60%, #aa9955 100%);
-  box-shadow: 0 0 50px rgba(255,238,187,0.25), inset -30px -15px 40px rgba(0,0,0,0.3);
+  box-shadow: 0 0 60px rgba(255,238,187,0.3), inset -35px -18px 50px rgba(0,0,0,0.3);
+}
+.planet-venus::after {
+  content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0; border-radius: 50%;
+  background: repeating-linear-gradient(170deg, transparent 0px, transparent 20px, rgba(200,180,120,0.15) 20px, rgba(200,180,120,0.15) 24px);
 }
 
 /* Earth */
 .planet-earth {
-  width: 280px; height: 280px;
+  width: 340px; height: 340px;
   background: radial-gradient(circle at 40% 35%, #4499ff 0%, #2277cc 25%, #33aa66 40%, #228855 55%, #1166aa 70%, #0044aa 100%);
-  box-shadow: 0 0 60px rgba(68,153,255,0.3), inset -30px -15px 50px rgba(0,0,0,0.4);
+  box-shadow: 0 0 70px rgba(68,153,255,0.35), inset -35px -18px 55px rgba(0,0,0,0.4);
 }
 .planet-earth::after {
   content: ''; position: absolute; border-radius: 50%;
-  width: 280px; height: 280px; top: 0; left: 0;
+  width: 100%; height: 100%; top: 0; left: 0;
   background: radial-gradient(ellipse at 60% 30%, rgba(255,255,255,0.3) 0%, transparent 40%),
               radial-gradient(ellipse at 30% 70%, rgba(255,255,255,0.2) 0%, transparent 30%);
 }
 
 /* Mars */
 .planet-mars {
-  width: 220px; height: 220px;
+  width: 280px; height: 280px;
   background: radial-gradient(circle at 38% 38%, #dd6633 0%, #cc5522 30%, #993311 60%, #662200 100%);
-  box-shadow: 0 0 40px rgba(221,102,51,0.25), inset -25px -12px 35px rgba(0,0,0,0.4);
+  box-shadow: 0 0 50px rgba(221,102,51,0.3), inset -30px -15px 40px rgba(0,0,0,0.4);
 }
 .planet-mars::after {
   content: ''; position: absolute; border-radius: 50%;
-  width: 220px; height: 220px; top: 0; left: 0;
-  background: radial-gradient(ellipse at 55% 45%, rgba(0,0,0,0.15) 0%, transparent 40%);
+  width: 100%; height: 100%; top: 0; left: 0;
+  background: radial-gradient(ellipse at 55% 20%, rgba(255,200,160,0.15) 0%, transparent 35%),
+              radial-gradient(ellipse at 40% 60%, rgba(0,0,0,0.12) 0%, transparent 40%);
 }
 
-/* Jupiter */
+/* Jupiter — LARGEST */
 .planet-jupiter {
-  width: 400px; height: 400px;
+  width: 520px; height: 520px;
   background:
     radial-gradient(circle at 40% 40%, rgba(255,255,255,0.1) 0%, transparent 40%),
     repeating-linear-gradient(
       180deg,
-      #ddaa66 0px, #ddaa66 20px,
-      #cc8844 20px, #cc8844 35px,
-      #eebb77 35px, #eebb77 55px,
-      #bb7733 55px, #bb7733 70px,
-      #ddaa66 70px, #ddaa66 90px,
-      #aa5522 90px, #aa5522 110px,
-      #ddaa66 110px, #ddaa66 130px
+      #ddaa66 0px, #ddaa66 26px,
+      #cc8844 26px, #cc8844 44px,
+      #eebb77 44px, #eebb77 68px,
+      #bb7733 68px, #bb7733 88px,
+      #ddaa66 88px, #ddaa66 112px,
+      #aa5522 112px, #aa5522 136px,
+      #ddaa66 136px, #ddaa66 160px
     );
   border-radius: 50%;
-  box-shadow: 0 0 80px rgba(221,170,102,0.3), inset -40px -20px 60px rgba(0,0,0,0.35);
+  box-shadow: 0 0 100px rgba(221,170,102,0.35), inset -50px -25px 70px rgba(0,0,0,0.35);
 }
 .planet-jupiter::after {
   content: ''; position: absolute;
-  width: 80px; height: 45px; border-radius: 50%;
+  width: 100px; height: 56px; border-radius: 50%;
   top: 55%; left: 35%;
   background: radial-gradient(ellipse, #cc4422 0%, #aa3311 60%, transparent 100%);
 }
 
-/* Saturn */
+/* Saturn — with PROMINENT rings */
 .planet-saturn {
-  width: 350px; height: 350px;
+  width: 400px; height: 400px;
   background:
     radial-gradient(circle at 40% 40%, rgba(255,255,255,0.08) 0%, transparent 40%),
     repeating-linear-gradient(
       180deg,
-      #eeddaa 0px, #eeddaa 25px,
-      #ccbb88 25px, #ccbb88 40px,
-      #ddcc99 40px, #ddcc99 60px,
-      #bbaa77 60px, #bbaa77 75px
+      #eeddaa 0px, #eeddaa 30px,
+      #ccbb88 30px, #ccbb88 48px,
+      #ddcc99 48px, #ddcc99 72px,
+      #bbaa77 72px, #bbaa77 90px
     );
   border-radius: 50%;
-  box-shadow: 0 0 60px rgba(238,221,170,0.25), inset -35px -18px 50px rgba(0,0,0,0.3);
+  box-shadow: 0 0 70px rgba(238,221,170,0.3), inset -40px -20px 55px rgba(0,0,0,0.3);
 }
 .planet-saturn::before {
   content: ''; position: absolute;
-  width: 550px; height: 120px;
+  width: 680px; height: 150px;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%) rotateX(75deg);
   border-radius: 50%;
-  border: 30px solid rgba(200,180,140,0.4);
-  box-shadow: 0 0 20px rgba(200,180,140,0.15);
+  border: 38px solid rgba(200,180,140,0.4);
+  box-shadow: 0 0 25px rgba(200,180,140,0.15), inset 0 0 15px rgba(200,180,140,0.1);
 }
 
 /* Uranus */
 .planet-uranus {
-  width: 260px; height: 260px;
+  width: 320px; height: 320px;
   background: radial-gradient(circle at 40% 40%, #aaddee 0%, #77bbcc 30%, #559999 60%, #337777 100%);
-  box-shadow: 0 0 50px rgba(119,187,204,0.3), inset -28px -14px 40px rgba(0,0,0,0.3);
+  box-shadow: 0 0 60px rgba(119,187,204,0.35), inset -32px -16px 45px rgba(0,0,0,0.3);
 }
 
 /* Neptune */
 .planet-neptune {
-  width: 250px; height: 250px;
+  width: 310px; height: 310px;
   background: radial-gradient(circle at 38% 38%, #4477cc 0%, #3355aa 30%, #223388 60%, #112266 100%);
-  box-shadow: 0 0 50px rgba(51,85,170,0.35), inset -28px -14px 40px rgba(0,0,0,0.35);
+  box-shadow: 0 0 60px rgba(51,85,170,0.4), inset -32px -16px 45px rgba(0,0,0,0.35);
 }
 
 /* Asteroid field */
 .asteroid-field {
-  width: 500px; height: 400px; border-radius: 0;
+  width: 600px; height: 500px; border-radius: 0;
   background: transparent;
 }
 .asteroid {
@@ -188,76 +196,70 @@ html, body {
 
 /* Nebula */
 .planet-nebula {
-  width: 500px; height: 400px;
+  width: 600px; height: 500px;
   background:
     radial-gradient(ellipse at 40% 50%, rgba(120,60,180,0.4) 0%, transparent 50%),
     radial-gradient(ellipse at 60% 40%, rgba(60,80,200,0.3) 0%, transparent 40%),
     radial-gradient(ellipse at 50% 60%, rgba(180,60,120,0.2) 0%, transparent 45%);
   border-radius: 40% 60% 50% 55%;
-  box-shadow: 0 0 100px rgba(120,60,180,0.15);
+  box-shadow: 0 0 120px rgba(120,60,180,0.15);
   filter: blur(3px);
 }
 
-/* ── COCKPIT FRAME ── */
+/* ═══════════════ LAYER 3: COCKPIT FRAME + SCAN LINES ═══════════════ */
 #cockpit-frame {
   position: fixed;
   top: 0; left: 0;
   width: 1920px; height: 1080px;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
-/* Side borders */
+/* Metallic side borders — BEHIND data strips */
 #cockpit-frame::before {
   content: '';
   position: absolute;
   top: 0; left: 0;
   width: 20px; height: 100%;
-  background: linear-gradient(90deg, #12121f 0%, #1a1a2a 60%, rgba(26,26,42,0) 100%);
+  background: linear-gradient(90deg, #0e0e1a 0%, #16162a 60%, rgba(22,22,42,0) 100%);
 }
 #cockpit-frame::after {
   content: '';
   position: absolute;
   top: 0; right: 0;
   width: 20px; height: 100%;
-  background: linear-gradient(-90deg, #12121f 0%, #1a1a2a 60%, rgba(26,26,42,0) 100%);
-}
-.cockpit-bottom {
-  position: absolute;
-  bottom: 0; left: 0;
-  width: 100%; height: 15px;
-  background: linear-gradient(0deg, #12121f 0%, #1a1a2a 60%, rgba(26,26,42,0) 100%);
+  background: linear-gradient(-90deg, #0e0e1a 0%, #16162a 60%, rgba(22,22,42,0) 100%);
 }
 
-/* Corner brackets */
+/* Corner brackets on the "windshield" */
 .corner-bracket {
   position: absolute;
-  width: 40px; height: 40px;
+  width: 50px; height: 50px;
   z-index: 10;
 }
 .corner-bracket::before, .corner-bracket::after {
   content: '';
   position: absolute;
   background: var(--amber);
-  opacity: 0.5;
+  opacity: 0.45;
 }
-.corner-tl { top: 70px; left: 20px; }
-.corner-tl::before { top: 0; left: 0; width: 20px; height: 2px; }
-.corner-tl::after { top: 0; left: 0; width: 2px; height: 20px; }
+.corner-tl { top: 54px; left: 184px; }
+.corner-tl::before { top: 0; left: 0; width: 24px; height: 2px; }
+.corner-tl::after { top: 0; left: 0; width: 2px; height: 24px; }
 
-.corner-tr { top: 70px; right: 20px; }
-.corner-tr::before { top: 0; right: 0; width: 20px; height: 2px; }
-.corner-tr::after { top: 0; right: 0; width: 2px; height: 20px; }
+.corner-tr { top: 54px; right: 184px; }
+.corner-tr::before { top: 0; right: 0; width: 24px; height: 2px; }
+.corner-tr::after { top: 0; right: 0; width: 2px; height: 24px; }
 
-.corner-bl { bottom: 55px; left: 20px; }
-.corner-bl::before { bottom: 0; left: 0; width: 20px; height: 2px; }
-.corner-bl::after { bottom: 0; left: 0; width: 2px; height: 20px; }
+.corner-bl { bottom: 260px; left: 184px; }
+.corner-bl::before { bottom: 0; left: 0; width: 24px; height: 2px; }
+.corner-bl::after { bottom: 0; left: 0; width: 2px; height: 24px; }
 
-.corner-br { bottom: 55px; right: 20px; }
-.corner-br::before { bottom: 0; right: 0; width: 20px; height: 2px; }
-.corner-br::after { bottom: 0; right: 0; width: 2px; height: 20px; }
+.corner-br { bottom: 260px; right: 184px; }
+.corner-br::before { bottom: 0; right: 0; width: 24px; height: 2px; }
+.corner-br::after { bottom: 0; right: 0; width: 2px; height: 24px; }
 
-/* ── SCAN LINES ── */
+/* Scan lines — very subtle */
 #scanlines {
   position: fixed;
   top: 0; left: 0;
@@ -267,224 +269,446 @@ html, body {
   background: repeating-linear-gradient(
     0deg,
     transparent 0px,
-    transparent 2px,
-    rgba(255,140,0,0.03) 2px,
-    rgba(255,140,0,0.03) 3px
+    transparent 3px,
+    rgba(255,140,0,0.02) 3px,
+    rgba(255,140,0,0.02) 4px
   );
 }
 
-/* ── HUD GRID ── */
-#hud-grid {
+/* Vignette overlay */
+#vignette {
   position: fixed;
   top: 0; left: 0;
   width: 1920px; height: 1080px;
   z-index: 3;
   pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, transparent 0px, transparent 59px, rgba(255,140,0,0.04) 59px, rgba(255,140,0,0.04) 60px),
-    repeating-linear-gradient(90deg, transparent 0px, transparent 59px, rgba(255,140,0,0.04) 59px, rgba(255,140,0,0.04) 60px);
+  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(5,5,10,0.35) 100%);
 }
 
-/* ── MAIN LAYOUT ── */
-#dashboard {
-  position: fixed;
-  top: 0; left: 0;
-  width: 1920px; height: 1080px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-}
+/* ═══════════════ LAYER 4: DATA PANELS ═══════════════ */
 
 /* ── TOP BAR ── */
 #top-bar {
-  height: 70px;
+  position: fixed;
+  top: 0; left: 0;
+  width: 1920px; height: 50px;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 30px;
-  background: linear-gradient(180deg, rgba(10,10,18,0.95) 0%, rgba(10,10,18,0.8) 100%);
+  padding: 0 24px;
+  background: rgba(10,10,18,0.8);
   border-bottom: 1px solid var(--border-amber);
-  box-shadow: 0 2px 12px var(--glow-amber);
-  flex-shrink: 0;
+  box-shadow: 0 1px 8px var(--glow-amber);
 }
 
 .top-left {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-diamond {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--amber);
+  opacity: 0.8;
 }
 
 .logo-text {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--amber);
-  text-shadow: 0 0 10px var(--glow-amber-strong);
+  text-shadow: 0 0 8px var(--glow-amber-strong);
   letter-spacing: 3px;
 }
 
 .logo-sub {
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--amber-light);
-  letter-spacing: 2px;
-  opacity: 0.8;
-}
-
-.top-center {
-  text-align: center;
-}
-
-.clock {
-  font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--amber);
-  text-shadow: 0 0 12px var(--glow-amber-strong);
-  letter-spacing: 4px;
-}
-
-.date-display {
   font-size: 13px;
   color: var(--amber-light);
   letter-spacing: 2px;
   opacity: 0.7;
+  margin-left: 4px;
+}
+
+.top-center {
+  text-align: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.clock {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 10px var(--glow-amber-strong);
+  letter-spacing: 4px;
+  line-height: 1;
+}
+
+.date-display {
+  font-size: 11px;
+  color: var(--amber-light);
+  letter-spacing: 2px;
+  opacity: 0.6;
+  margin-top: 1px;
 }
 
 .top-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .live-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .live-dot {
-  width: 10px; height: 10px;
+  width: 8px; height: 8px;
   background: var(--red-alert);
   border-radius: 50%;
   animation: pulse-dot 2s ease-in-out infinite;
-  box-shadow: 0 0 8px var(--red-alert);
+  box-shadow: 0 0 6px var(--red-alert);
 }
 
 @keyframes pulse-dot {
   0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.4); opacity: 0.7; }
+  50% { transform: scale(1.5); opacity: 0.6; }
 }
 
 .live-text {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 13px;
   color: var(--red-alert);
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
 }
 
 .system-status {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--green);
   letter-spacing: 1px;
-  padding: 3px 10px;
-  border: 1px solid rgba(0,255,136,0.3);
+  padding: 2px 8px;
+  border: 1px solid rgba(0,255,136,0.25);
   border-radius: 2px;
 }
 
-/* ── CONTENT AREA ── */
-#content {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr 1fr;
-  gap: 6px;
-  padding: 6px 20px;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* Grid placement */
-.grid-iss { grid-column: 1; grid-row: 1 / 4; }
-.grid-voyager { grid-column: 1; grid-row: 4; }
-.grid-neo { grid-column: 2; grid-row: 1 / 2; }
-.grid-crew { grid-column: 2; grid-row: 2 / 3; }
-.grid-solar { grid-column: 2; grid-row: 3 / 4; }
-.grid-apod { grid-column: 3; grid-row: 1 / 3; }
-.grid-quakes { grid-column: 3; grid-row: 3; }
-.grid-launch { grid-column: 3; grid-row: 4; }
-.grid-thisday { grid-column: 2; grid-row: 4; }
-
-/* ── PANELS ── */
-.panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-amber);
-  box-shadow: 0 0 8px var(--glow-amber);
-  border-radius: 2px;
-  overflow: hidden;
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-}
-
-.panel-grow { flex: 1; min-height: 0; }
-
-.panel-title {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--amber);
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border-amber);
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255,140,0,0.05);
-}
-
-.panel-title::before {
-  content: '◆';
-  font-size: 8px;
-  color: var(--amber-light);
-}
-
-.panel-body {
-  padding: 8px 12px;
-}
-
-/* Panel corner brackets */
-.panel::before, .panel::after {
-  content: '';
-  position: absolute;
-  width: 8px; height: 8px;
-  z-index: 2;
-}
-.panel::before {
-  top: -1px; left: -1px;
-  border-top: 2px solid var(--amber);
-  border-left: 2px solid var(--amber);
-}
-.panel::after {
-  top: -1px; right: -1px;
-  border-top: 2px solid var(--amber);
-  border-right: 2px solid var(--amber);
-}
-
-/* ── ISS MAP ── */
-#iss-map {
-  width: 100%;
-  flex: 1;
-  min-height: 200px;
-  background: #0a0a12;
-}
-
-.grid-iss {
+/* ── LEFT EDGE STRIP ── */
+#left-strip {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  width: 180px;
+  bottom: 256px; /* above bottom instrument panel */
+  z-index: 4;
   display: flex;
   flex-direction: column;
+  gap: 0;
+  background: linear-gradient(90deg, rgba(10,10,18,0.82) 0%, rgba(10,10,18,0.7) 85%, rgba(10,10,18,0) 100%);
+  border-right: 1px solid rgba(255,140,0,0.15);
+  padding: 8px 0 8px 0;
+  overflow: hidden;
+}
+
+/* ── RIGHT EDGE STRIP ── */
+#right-strip {
+  position: fixed;
+  top: 50px;
+  right: 0;
+  width: 180px;
+  bottom: 256px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(-90deg, rgba(10,10,18,0.82) 0%, rgba(10,10,18,0.7) 85%, rgba(10,10,18,0) 100%);
+  border-left: 1px solid rgba(255,140,0,0.15);
+  padding: 8px 0 8px 0;
+  overflow: hidden;
+}
+
+/* ── MINI PANEL SHARED ── */
+.mini-panel {
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255,140,0,0.12);
+  position: relative;
+}
+.mini-panel:last-child { border-bottom: none; }
+
+.mini-title {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.85;
+}
+
+.mini-title::before {
+  content: '◆';
+  font-size: 6px;
+  color: var(--amber-light);
+  opacity: 0.6;
+}
+
+/* ── ISS POSITION mini ── */
+.iss-mini-readouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+
+.iss-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.iss-readout-label {
+  font-size: 10px;
+  color: var(--amber-light);
+  opacity: 0.6;
+  letter-spacing: 1px;
+}
+
+.iss-readout-value {
+  font-size: 13px;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  transition: color 0.3s;
+}
+.iss-readout-value.flash {
+  color: var(--amber-bright);
+  text-shadow: 0 0 6px var(--glow-amber-strong);
+}
+
+.iss-pulse-dot {
+  width: 6px; height: 6px;
+  background: var(--amber);
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse-dot 2s ease-in-out infinite;
+  box-shadow: 0 0 4px var(--amber);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* ── VOYAGER mini ── */
+.voyager-dist-mini {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 10px var(--glow-amber-strong);
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+.voyager-unit-mini {
+  font-size: 10px;
+  color: var(--amber-light);
+  opacity: 0.5;
+}
+
+/* ── CREW mini ── */
+.crew-count-mini {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 12px var(--glow-amber-strong);
+  line-height: 1;
+}
+
+.crew-label-mini {
+  font-size: 10px;
+  color: var(--amber-light);
+  opacity: 0.5;
+  letter-spacing: 1px;
+}
+
+/* ── SOLAR WIND mini ── */
+.solar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1px 0;
+}
+.solar-lbl {
+  font-size: 10px;
+  color: var(--amber-light);
+  opacity: 0.6;
+}
+.solar-val {
+  font-size: 14px;
+  color: var(--amber);
+  font-family: var(--font-mono);
+}
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-top: 3px;
+}
+.status-quiet { background: rgba(0,255,136,0.12); color: var(--green); border: 1px solid rgba(0,255,136,0.25); }
+.status-active { background: rgba(255,140,0,0.12); color: var(--amber); border: 1px solid var(--border-amber); }
+.status-storm { background: rgba(255,69,0,0.12); color: var(--red-alert); border: 1px solid rgba(255,69,0,0.25); }
+
+/* ── NEO mini ── */
+.neo-count-mini {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 10px var(--glow-amber-strong);
+  line-height: 1;
+}
+.neo-label-mini {
+  font-size: 10px;
+  color: var(--amber-light);
+  opacity: 0.5;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.neo-closest {
+  font-size: 11px;
+  color: var(--amber-light);
+  line-height: 1.4;
+}
+.neo-closest-name {
+  color: var(--amber);
+  font-size: 11px;
+}
+.dist-green { color: var(--green); }
+.dist-amber { color: var(--amber); }
+.dist-red { color: var(--red-alert); }
+
+/* ── QUAKES mini ── */
+.quake-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(255,140,0,0.06);
+  line-height: 1.3;
+}
+.quake-mini-item:last-child { border-bottom: none; }
+.quake-mag-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mag-dot-green { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.mag-dot-amber { background: var(--amber); box-shadow: 0 0 4px var(--amber); }
+.mag-dot-orange { background: #FF8C00; box-shadow: 0 0 4px #FF8C00; }
+.mag-dot-red { background: var(--red-alert); box-shadow: 0 0 4px var(--red-alert); }
+.quake-mini-text {
+  color: var(--amber-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 142px;
+  font-size: 10px;
+}
+
+/* ── LAUNCH mini ── */
+.launch-name-mini {
+  font-size: 11px;
+  color: var(--amber-light);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.launch-countdown-mini {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 10px var(--glow-amber-strong);
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+/* ── THIS DAY mini ── */
+.this-day-mini {
+  font-size: 11px;
+  color: var(--amber-light);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* ═══════════════ CENTER TARGETING RETICLE ═══════════════ */
+#targeting-reticle {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+}
+
+/* ═══════════════ BOTTOM INSTRUMENT PANEL ═══════════════ */
+#bottom-instruments {
+  position: fixed;
+  bottom: 36px;
+  left: 0;
+  width: 1920px;
+  height: 220px;
+  z-index: 4;
+  display: flex;
+  gap: 0;
+  background: rgba(10,10,18,0.82);
+  border-top: 1px solid var(--border-amber);
+  box-shadow: 0 -2px 10px var(--glow-amber);
+}
+
+/* Left section: ISS Map */
+#bottom-left {
+  width: 40%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-right: 1px solid rgba(255,140,0,0.12);
+}
+
+#bottom-left .section-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  background: rgba(255,140,0,0.04);
+  border-bottom: 1px solid rgba(255,140,0,0.1);
+}
+
+#iss-map {
+  flex: 1;
+  min-height: 0;
+  background: #0a0a12;
 }
 
 /* Leaflet dark styling */
@@ -492,224 +716,53 @@ html, body {
 .leaflet-control-attribution { display: none !important; }
 .leaflet-control-zoom { display: none !important; }
 
-.iss-readouts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 16px;
-  padding-top: 6px;
+/* Map corner brackets */
+#bottom-left::before, #bottom-left::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  border-color: var(--amber);
+  border-style: solid;
+  opacity: 0.4;
+}
+#bottom-left::before {
+  top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  border-width: 2px 0 0 2px;
+}
+#bottom-left::after {
+  bottom: 2px; right: 2px;
+  width: 14px; height: 14px;
+  border-width: 0 2px 2px 0;
 }
 
-.readout {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.readout-label {
-  font-size: 11px;
-  color: var(--amber-light);
-  opacity: 0.7;
-  letter-spacing: 1px;
-}
-
-.readout-value {
-  font-size: 14px;
-  color: var(--amber);
-  font-family: var(--font-mono);
-  transition: color 0.3s;
-}
-
-.readout-value.flash {
-  color: var(--amber-bright);
-  text-shadow: 0 0 6px var(--glow-amber-strong);
-}
-
-/* ── VOYAGER ── */
-.voyager-distance {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--amber);
-  text-shadow: 0 0 15px var(--glow-amber-strong);
-  text-align: center;
-  padding: 8px 0 4px;
-  letter-spacing: 2px;
-}
-
-.voyager-unit {
-  font-size: 12px;
-  text-align: center;
-  color: var(--amber-light);
-  opacity: 0.6;
-  margin-bottom: 6px;
-}
-
-.voyager-meta {
-  font-size: 11px;
-  color: var(--amber-light);
-  opacity: 0.6;
-  text-align: center;
-  line-height: 1.6;
-}
-
-/* ── NEO ── */
-.neo-count {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--amber);
-  text-align: center;
-  text-shadow: 0 0 12px var(--glow-amber-strong);
-  padding: 4px 0;
-}
-
-.neo-count-label {
-  font-size: 11px;
-  text-align: center;
-  color: var(--amber-light);
-  opacity: 0.6;
-  margin-bottom: 6px;
-}
-
-.neo-list {
-  list-style: none;
-}
-
-.neo-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(255,140,0,0.1);
-  font-size: 12px;
-}
-
-.neo-item:last-child { border-bottom: none; }
-
-.neo-name {
-  color: var(--amber-light);
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.neo-dist {
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.neo-size {
-  font-size: 11px;
-  color: var(--amber-light);
-  opacity: 0.6;
-}
-
-.dist-green { color: var(--green); }
-.dist-amber { color: var(--amber); }
-.dist-red { color: var(--red-alert); }
-
-/* ── CREW ── */
-.crew-count {
-  font-family: var(--font-display);
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--amber);
-  text-align: center;
-  text-shadow: 0 0 15px var(--glow-amber-strong);
-}
-
-.crew-label {
-  font-size: 11px;
-  text-align: center;
-  color: var(--amber-light);
-  opacity: 0.6;
-  margin-bottom: 6px;
-}
-
-.crew-list {
-  max-height: 140px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-amber) transparent;
-}
-
-.crew-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
-  font-size: 11px;
-  border-bottom: 1px solid rgba(255,140,0,0.08);
-}
-
-.crew-name { color: var(--amber-light); }
-.crew-craft { color: var(--amber); opacity: 0.7; font-size: 10px; }
-
-/* ── SOLAR ── */
-.solar-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 4px 0;
-}
-
-.solar-metric {
-  text-align: center;
-}
-
-.solar-value {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--amber);
-  text-shadow: 0 0 8px var(--glow-amber-strong);
-}
-
-.solar-label {
-  font-size: 10px;
-  color: var(--amber-light);
-  opacity: 0.6;
-  letter-spacing: 1px;
-}
-
-.solar-status {
-  text-align: center;
-  padding: 6px 0 2px;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 3px 12px;
-  border-radius: 2px;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.status-quiet { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
-.status-active { background: rgba(255,140,0,0.15); color: var(--amber); border: 1px solid var(--border-amber); }
-.status-storm { background: rgba(255,69,0,0.15); color: var(--red-alert); border: 1px solid rgba(255,69,0,0.3); }
-
-.aurora-alert {
-  text-align: center;
-  font-size: 11px;
-  color: var(--red-alert);
-  padding-top: 4px;
-  display: none;
-}
-
-/* ── APOD ── */
-.grid-apod {
+/* Center section: APOD */
+#bottom-center {
+  width: 30%;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  border-right: 1px solid rgba(255,140,0,0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+#bottom-center .section-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  background: rgba(255,140,0,0.04);
+  border-bottom: 1px solid rgba(255,140,0,0.1);
 }
 
 #apod-container {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   overflow: hidden;
 }
 
@@ -718,146 +771,116 @@ html, body {
   flex: 1;
   object-fit: cover;
   display: block;
-  border-bottom: 1px solid var(--border-amber);
   min-height: 0;
 }
 
 .apod-title {
-  font-size: 12px;
+  font-size: 10px;
   color: var(--amber-light);
-  padding: 6px 12px;
-  line-height: 1.4;
+  padding: 3px 10px;
+  line-height: 1.3;
+  background: rgba(10,10,18,0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .apod-placeholder {
-  width: 100%;
-  height: 150px;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--amber-light);
-  opacity: 0.4;
-  font-size: 12px;
+  opacity: 0.35;
+  font-size: 11px;
 }
 
-/* ── EARTHQUAKES ── */
-.quake-list { list-style: none; }
-
-.quake-item {
+/* Right section: Mission Telemetry */
+#bottom-right {
+  width: 30%;
+  height: 100%;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(255,140,0,0.08);
-  font-size: 11px;
-}
-
-.quake-item:last-child { border-bottom: none; }
-
-.quake-mag {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  min-width: 42px;
-  text-align: center;
-}
-
-.mag-green { color: var(--green); }
-.mag-amber { color: var(--amber); }
-.mag-orange { color: #FF8C00; }
-.mag-red { color: var(--red-alert); }
-
-.quake-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.quake-location {
-  color: var(--amber-light);
-  white-space: nowrap;
+  flex-direction: column;
   overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 300px;
 }
 
-.quake-info {
-  min-width: 0;
-}
-
-.quake-time {
-  font-size: 10px;
-  color: var(--amber-light);
-  opacity: 0.5;
-}
-
-/* ── LAUNCH ── */
-.launch-mission {
-  font-size: 13px;
-  color: var(--amber-light);
-  text-align: center;
-  padding: 4px 0 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.launch-rocket {
-  font-size: 11px;
-  color: var(--amber-light);
-  opacity: 0.6;
-  text-align: center;
-}
-
-.launch-countdown {
+#bottom-right .section-label {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 9px;
   font-weight: 700;
   color: var(--amber);
-  text-shadow: 0 0 15px var(--glow-amber-strong);
-  text-align: center;
-  padding: 8px 0 4px;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  background: rgba(255,140,0,0.04);
+  border-bottom: 1px solid rgba(255,140,0,0.1);
 }
 
-.launch-site {
+.telemetry-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 14px;
+  gap: 2px;
+}
+
+.telem-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,140,0,0.06);
+}
+.telem-row:last-child { border-bottom: none; }
+
+.telem-label {
   font-size: 10px;
   color: var(--amber-light);
-  opacity: 0.5;
-  text-align: center;
-  padding-bottom: 2px;
+  opacity: 0.6;
+  letter-spacing: 0.5px;
 }
 
-/* ── THIS DAY (inline in grid) ── */
-.this-day-text {
-  font-size: 12px;
-  color: var(--amber-light);
-  line-height: 1.5;
+.telem-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--amber);
 }
 
-/* ── BOTTOM STRIP ── */
-#bottom-strip {
-  height: 42px;
+.telem-value-bright {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--amber);
+  text-shadow: 0 0 6px var(--glow-amber);
+  font-weight: 700;
+}
+
+/* ═══════════════ BOTTOM TICKER ═══════════════ */
+#bottom-ticker {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 1920px;
+  height: 36px;
+  z-index: 4;
   display: flex;
   align-items: center;
-  background: linear-gradient(0deg, rgba(10,10,18,0.95) 0%, rgba(10,10,18,0.8) 100%);
-  border-top: 1px solid var(--border-amber);
-  box-shadow: 0 -2px 12px var(--glow-amber);
-  padding: 0 25px;
-  flex-shrink: 0;
+  background: rgba(10,10,18,0.85);
+  border-top: 1px solid rgba(255,140,0,0.2);
+  padding: 0 20px;
   overflow: hidden;
 }
 
 .ticker-label {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   color: var(--amber);
-  background: rgba(255,140,0,0.1);
+  background: rgba(255,140,0,0.08);
   border: 1px solid var(--border-amber);
-  padding: 4px 12px;
+  padding: 3px 10px;
   letter-spacing: 2px;
   white-space: nowrap;
-  margin-right: 20px;
+  margin-right: 16px;
   flex-shrink: 0;
 }
 
@@ -883,205 +906,223 @@ html, body {
 
 .ticker-separator {
   display: inline-block;
-  margin: 0 30px;
+  margin: 0 24px;
   color: var(--amber-light);
   opacity: 0.3;
 }
 
-/* ── UTILITY ── */
-.text-center { text-align: center; }
-.text-muted { opacity: 0.5; }
-.loading-text { color: var(--amber-light); opacity: 0.4; font-size: 11px; text-align: center; padding: 10px; }
+/* ═══════════════ ISS OVERLAY DOT (in main view) ═══════════════ */
+#iss-overlay-dot {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  width: 10px; height: 10px;
+  background: var(--amber);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--amber), 0 0 16px rgba(255,140,0,0.4);
+  animation: pulse-dot 2s ease-in-out infinite;
+  display: none; /* shown when ISS data is available */
+}
 
-/* ── SCROLLBAR STYLING ── */
-::-webkit-scrollbar { width: 4px; }
+#iss-overlay-label {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: var(--amber);
+  opacity: 0.5;
+  letter-spacing: 2px;
+  display: none;
+  text-shadow: 0 0 4px rgba(255,140,0,0.3);
+}
+
+/* ═══════════════ UTILITY ═══════════════ */
+.loading-text {
+  color: var(--amber-light);
+  opacity: 0.35;
+  font-size: 10px;
+  text-align: center;
+  padding: 4px 0;
+}
+
+::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-amber); border-radius: 2px; }
 </style>
 </head>
 <body>
 
-<!-- STARFIELD CANVAS -->
+<!-- LAYER 1: STARFIELD CANVAS -->
 <canvas id="starfield-canvas" width="1920" height="1080"></canvas>
 
-<!-- PLANET LAYER -->
+<!-- LAYER 2: PLANET FLYBY -->
 <div id="planet-layer"></div>
 
-<!-- COCKPIT FRAME -->
+<!-- LAYER 3: COCKPIT FRAME -->
 <div id="cockpit-frame">
-  <div class="cockpit-bottom"></div>
   <div class="corner-bracket corner-tl"></div>
   <div class="corner-bracket corner-tr"></div>
   <div class="corner-bracket corner-bl"></div>
   <div class="corner-bracket corner-br"></div>
 </div>
 
-<!-- SCAN LINES -->
+<!-- LAYER 3: SCAN LINES -->
 <div id="scanlines"></div>
 
-<!-- HUD GRID -->
-<div id="hud-grid"></div>
+<!-- LAYER 3: VIGNETTE -->
+<div id="vignette"></div>
 
-<!-- DASHBOARD -->
-<div id="dashboard">
+<!-- LAYER 3: TARGETING RETICLE (drawn via canvas in JS) -->
+<canvas id="targeting-reticle" width="1920" height="1080"></canvas>
 
-  <!-- TOP BAR -->
-  <div id="top-bar">
-    <div class="top-left">
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-label="MLCN Logo">
-        <polygon points="18,2 34,18 18,34 2,18" stroke="#FF8C00" stroke-width="1.5" fill="none"/>
-        <polygon points="18,8 28,18 18,28 8,18" stroke="#FF8C00" stroke-width="1" fill="none" opacity="0.5"/>
-        <circle cx="18" cy="18" r="3" fill="#FF8C00"/>
-      </svg>
-      <span class="logo-text">MLCN</span>
-      <span class="logo-sub">SCIENCE MISSION CONTROL</span>
-    </div>
-    <div class="top-center">
-      <div class="clock" id="clock">00:00:00</div>
-      <div class="date-display" id="date-display">2025-01-01</div>
-    </div>
-    <div class="top-right">
-      <div class="live-indicator">
-        <div class="live-dot"></div>
-        <span class="live-text">LIVE</span>
-      </div>
-      <span class="system-status">SYSTEM NOMINAL</span>
-    </div>
+<!-- LAYER 3: ISS OVERLAY DOT (cockpit view tracker) -->
+<div id="iss-overlay-dot"></div>
+<div id="iss-overlay-label">ISS</div>
+
+<!-- LAYER 4: TOP BAR -->
+<div id="top-bar">
+  <div class="top-left">
+    <span class="logo-diamond">◆</span>
+    <span class="logo-text">MLCN</span>
+    <span class="logo-sub">SCIENCE MISSION CONTROL</span>
   </div>
-
-  <!-- CONTENT AREA (CSS Grid) -->
-  <div id="content">
-
-    <!-- ISS TRACKER (col1, rows 1-3) -->
-    <div class="panel grid-iss">
-      <div class="panel-title">ISS POSITION — LIVE TRACKING</div>
-      <div id="iss-map"></div>
-      <div class="panel-body">
-        <div class="iss-readouts">
-          <div class="readout"><span class="readout-label">LAT</span><span class="readout-value" id="iss-lat">---.----</span></div>
-          <div class="readout"><span class="readout-label">LON</span><span class="readout-value" id="iss-lon">---.----</span></div>
-          <div class="readout"><span class="readout-label">ALT</span><span class="readout-value" id="iss-alt">--- km</span></div>
-          <div class="readout"><span class="readout-label">VEL</span><span class="readout-value" id="iss-vel">------- km/h</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- VOYAGER 1 (col1, row 4) -->
-    <div class="panel grid-voyager">
-      <div class="panel-title">VOYAGER 1 — DEEP SPACE PROBE</div>
-      <div class="panel-body">
-        <div class="voyager-distance" id="voyager-dist">24,500,000,000</div>
-        <div class="voyager-unit">KILOMETERS FROM EARTH</div>
-        <div class="voyager-meta">
-          Launched: September 5, 1977<br>
-          Signal delay: ~22 hours 36 minutes
-        </div>
-      </div>
-    </div>
-
-    <!-- NEO (col2, row 1) -->
-    <div class="panel grid-neo">
-      <div class="panel-title">ASTEROID PROXIMITY — TODAY</div>
-      <div class="panel-body">
-        <div class="neo-count" id="neo-count">--</div>
-        <div class="neo-count-label">NEAR-EARTH OBJECTS TODAY</div>
-        <ul class="neo-list" id="neo-list">
-          <li class="loading-text">SCANNING...</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- CREW (col2, row 2) -->
-    <div class="panel grid-crew">
-      <div class="panel-title">CREW STATUS — ACTIVE MISSIONS</div>
-      <div class="panel-body">
-        <div class="crew-count" id="crew-count">--</div>
-        <div class="crew-label">HUMANS IN SPACE</div>
-        <div class="crew-list" id="crew-list">
-          <div class="loading-text">ACQUIRING TELEMETRY...</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SOLAR (col2, row 3) -->
-    <div class="panel grid-solar">
-      <div class="panel-title">SOLAR WIND — LIVE TELEMETRY</div>
-      <div class="panel-body">
-        <div class="solar-grid">
-          <div class="solar-metric">
-            <div class="solar-value" id="solar-speed">---</div>
-            <div class="solar-label">SPEED (km/s)</div>
-          </div>
-          <div class="solar-metric">
-            <div class="solar-value" id="solar-bz">---</div>
-            <div class="solar-label">Bz (nT)</div>
-          </div>
-        </div>
-        <div class="solar-status" id="solar-status">
-          <span class="status-badge status-quiet">QUIET</span>
-        </div>
-        <div class="aurora-alert" id="aurora-alert">⚠ AURORA ALERT — GEOMAGNETIC STORM</div>
-      </div>
-    </div>
-
-    <!-- THIS DAY IN SPACE (col2, row 4) -->
-    <div class="panel grid-thisday">
-      <div class="panel-title">THIS DAY IN SPACE HISTORY</div>
-      <div class="panel-body">
-        <div class="this-day-text" id="this-day-text-inline">Loading...</div>
-      </div>
-    </div>
-
-    <!-- APOD (col3, rows 1-2) -->
-    <div class="panel grid-apod">
-      <div class="panel-title">APOD — ASTRONOMY PICTURE OF THE DAY</div>
-      <div id="apod-container">
-        <div class="apod-placeholder">LOADING IMAGERY...</div>
-      </div>
-    </div>
-
-    <!-- EARTHQUAKES (col3, row 3) -->
-    <div class="panel grid-quakes">
-      <div class="panel-title">SEISMIC ACTIVITY — GLOBAL</div>
-      <div class="panel-body">
-        <ul class="quake-list" id="quake-list">
-          <li class="loading-text">MONITORING SEISMIC NETWORKS...</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- LAUNCH COUNTDOWN (col3, row 4) -->
-    <div class="panel grid-launch">
-      <div class="panel-title">LAUNCH COUNTDOWN</div>
-      <div class="panel-body">
-        <div class="launch-mission" id="launch-mission">ACQUIRING DATA...</div>
-        <div class="launch-rocket" id="launch-rocket">&nbsp;</div>
-        <div class="launch-countdown" id="launch-countdown">--:--:--:--</div>
-        <div class="launch-site" id="launch-site">&nbsp;</div>
-      </div>
-    </div>
-
+  <div class="top-center">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date-display" id="date-display">---</div>
   </div>
-
-  <!-- BOTTOM STRIP -->
-  <div id="bottom-strip">
-    <div class="ticker-label">MISSION BRIEF</div>
-    <div class="ticker-track">
-      <div class="ticker-content" id="ticker-content"></div>
+  <div class="top-right">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      <span class="live-text">LIVE</span>
     </div>
+    <span class="system-status">SYS NOMINAL</span>
   </div>
 </div>
 
-<!-- THIS DAY IN SPACE floating panel removed - now in grid -->
+<!-- LAYER 4: LEFT EDGE STRIP -->
+<div id="left-strip">
+
+  <!-- ISS POSITION -->
+  <div class="mini-panel">
+    <div class="mini-title">ISS TRACKING <span class="iss-pulse-dot"></span></div>
+    <div class="iss-mini-readouts">
+      <div class="iss-readout"><span class="iss-readout-label">LAT</span><span class="iss-readout-value" id="iss-lat">---.--</span></div>
+      <div class="iss-readout"><span class="iss-readout-label">LON</span><span class="iss-readout-value" id="iss-lon">---.--</span></div>
+      <div class="iss-readout"><span class="iss-readout-label">ALT</span><span class="iss-readout-value" id="iss-alt">---</span></div>
+      <div class="iss-readout"><span class="iss-readout-label">VEL</span><span class="iss-readout-value" id="iss-vel">---</span></div>
+    </div>
+  </div>
+
+  <!-- VOYAGER 1 -->
+  <div class="mini-panel">
+    <div class="mini-title">VOYAGER 1</div>
+    <div class="voyager-dist-mini" id="voyager-dist">24,500,000,000</div>
+    <div class="voyager-unit-mini">km from Earth</div>
+  </div>
+
+  <!-- CREW STATUS -->
+  <div class="mini-panel">
+    <div class="mini-title">CREW IN SPACE</div>
+    <div class="crew-count-mini" id="crew-count">--</div>
+    <div class="crew-label-mini">HUMANS IN ORBIT</div>
+  </div>
+
+  <!-- SOLAR WIND -->
+  <div class="mini-panel">
+    <div class="mini-title">SOLAR WIND</div>
+    <div class="solar-row"><span class="solar-lbl">SPEED</span><span class="solar-val" id="solar-speed">---</span><span class="solar-lbl" style="margin-left:2px;">km/s</span></div>
+    <div class="solar-row"><span class="solar-lbl">Bz</span><span class="solar-val" id="solar-bz">---</span><span class="solar-lbl" style="margin-left:2px;">nT</span></div>
+    <div id="solar-status"><span class="status-badge status-quiet">QUIET</span></div>
+  </div>
+
+</div>
+
+<!-- LAYER 4: RIGHT EDGE STRIP -->
+<div id="right-strip">
+
+  <!-- NEO PROXIMITY -->
+  <div class="mini-panel">
+    <div class="mini-title">NEO PROXIMITY</div>
+    <div class="neo-count-mini" id="neo-count">--</div>
+    <div class="neo-label-mini">NEAR EARTH TODAY</div>
+    <div class="neo-closest" id="neo-closest">
+      <span class="loading-text">SCANNING...</span>
+    </div>
+  </div>
+
+  <!-- SEISMIC ALERTS -->
+  <div class="mini-panel">
+    <div class="mini-title">SEISMIC ALERTS</div>
+    <div id="quake-list">
+      <div class="loading-text">MONITORING...</div>
+    </div>
+  </div>
+
+  <!-- NEXT LAUNCH -->
+  <div class="mini-panel">
+    <div class="mini-title">NEXT LAUNCH</div>
+    <div class="launch-name-mini" id="launch-mission">ACQUIRING DATA...</div>
+    <div class="launch-countdown-mini" id="launch-countdown">--:--:--:--</div>
+  </div>
+
+  <!-- TODAY IN SPACE -->
+  <div class="mini-panel">
+    <div class="mini-title">TODAY IN SPACE</div>
+    <div class="this-day-mini" id="this-day-text">Loading...</div>
+  </div>
+
+</div>
+
+<!-- LAYER 4: BOTTOM INSTRUMENT PANEL -->
+<div id="bottom-instruments">
+
+  <!-- Left: ISS MAP -->
+  <div id="bottom-left">
+    <div class="section-label">◆ ISS ORBITAL MAP</div>
+    <div id="iss-map"></div>
+  </div>
+
+  <!-- Center: APOD -->
+  <div id="bottom-center">
+    <div class="section-label">◆ APOD — ASTRONOMY PICTURE OF THE DAY</div>
+    <div id="apod-container">
+      <div class="apod-placeholder">LOADING IMAGERY...</div>
+    </div>
+  </div>
+
+  <!-- Right: MISSION TELEMETRY -->
+  <div id="bottom-right">
+    <div class="section-label">◆ MISSION TELEMETRY</div>
+    <div class="telemetry-grid">
+      <div class="telem-row"><span class="telem-label">ISS ORBITS TODAY</span><span class="telem-value" id="telem-orbits">--</span></div>
+      <div class="telem-row"><span class="telem-label">ACTIVE SATELLITES</span><span class="telem-value">~10,847</span></div>
+      <div class="telem-row"><span class="telem-label">HUMANS IN SPACE (ALL TIME)</span><span class="telem-value">~680</span></div>
+      <div class="telem-row"><span class="telem-label">VOYAGER SIGNAL DELAY</span><span class="telem-value">~22 hrs</span></div>
+      <div class="telem-row"><span class="telem-label">DAYS SINCE LAST MOONWALK</span><span class="telem-value-bright" id="telem-moonwalk">---</span></div>
+      <div class="telem-row"><span class="telem-label">SPEED OF LIGHT</span><span class="telem-value">299,792 km/s</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LAYER 4: BOTTOM TICKER -->
+<div id="bottom-ticker">
+  <div class="ticker-label">MISSION BRIEF</div>
+  <div class="ticker-track">
+    <div class="ticker-content" id="ticker-content"></div>
+  </div>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ═══════════════════════════════════════════════
-// MLCN SCIENCE MISSION CONTROL — ENGINE v2
+// MLCN SCIENCE MISSION CONTROL — ENGINE v3
+// "OPEN WINDSHIELD" COCKPIT
 // ═══════════════════════════════════════════════
 
-// ── SPACE HISTORY DATA ──
-const SPACE_HISTORY = {
+// ── SPACE HISTORY DATA (loaded from external file or inline) ──
+const SPACE_HISTORY_INLINE = {
 "01-01": "1801 — Giuseppe Piazzi discovers Ceres, the first asteroid",
 "01-02": "1959 — Luna 1 launched by USSR, first spacecraft to reach vicinity of the Moon",
 "01-03": "1999 — Mars Polar Lander launched by NASA toward the Martian south pole",
@@ -1156,7 +1197,7 @@ const SPACE_HISTORY = {
 "03-12": "1835 — Simon Newcomb born, calculated astronomical constants precisely",
 "03-13": "1781 — William Herschel discovers Uranus using his telescope",
 "03-14": "1879 — Albert Einstein is born in Ulm, Germany",
-"03-15": "2004 — Sedna discovered, one of the most distant known objects in the solar system",
+"03-15": "2004 — Sedna discovered, most distant known object in the solar system",
 "03-16": "1926 — Robert Goddard launches first liquid-fueled rocket at Auburn, MA",
 "03-17": "1958 — Vanguard 1 launched, oldest satellite still in orbit",
 "03-18": "1965 — Alexei Leonov performs first spacewalk from Voskhod 2",
@@ -1167,25 +1208,25 @@ const SPACE_HISTORY = {
 "03-23": "2001 — Mir space station deorbited after 15 years in space",
 "03-24": "1893 — Walter Baade born, discovered two types of Cepheid variable stars",
 "03-25": "1655 — Christiaan Huygens discovers Titan, Saturn's largest moon",
-"03-26": "2009 — Discovery of water on the Moon's surface confirmed by Chandrayaan-1",
+"03-26": "2009 — Water on the Moon's surface confirmed by Chandrayaan-1",
 "03-27": "1969 — Mariner 7 launched toward Mars flyby mission",
 "03-28": "1802 — Heinrich Olbers discovers asteroid 2 Pallas",
 "03-29": "1807 — Asteroid 4 Vesta discovered by Heinrich Olbers",
-"03-30": "1842 — Anesthesia used for the first time during surgery, a medical breakthrough",
+"03-30": "1842 — Anesthesia used for the first time during surgery",
 "03-31": "1966 — Luna 10 launched, becomes first spacecraft to orbit the Moon",
 "04-01": "1960 — TIROS-1 launched, first weather satellite",
 "04-02": "1845 — First photograph of the Sun taken by Fizeau and Foucault",
 "04-03": "1966 — Luna 10 enters Moon orbit, first artificial lunar satellite",
 "04-04": "1983 — STS-6 launches, first flight of Space Shuttle Challenger",
 "04-05": "1973 — Pioneer 11 launched toward Jupiter and Saturn",
-"04-06": "1965 — Intelsat 1 (Early Bird) launched, first commercial communications satellite",
+"04-06": "1965 — Intelsat 1 (Early Bird) launched, first commercial comms satellite",
 "04-07": "2001 — Mars Odyssey spacecraft launched to study Martian surface",
 "04-08": "1964 — Gemini 1 launched, first uncrewed test of the Gemini program",
-"04-09": "2003 — Baghdad falls; GPS-guided precision marks a new era in tech warfare",
-"04-10": "2019 — First image of a black hole released by the Event Horizon Telescope",
-"04-11": "1970 — Apollo 13 launches, would soon face a critical in-flight emergency",
+"04-09": "2003 — GPS-guided precision marks a new era in technology",
+"04-10": "2019 — First image of a black hole released by Event Horizon Telescope",
+"04-11": "1970 — Apollo 13 launches, would soon face a critical emergency",
 "04-12": "1961 — Yuri Gagarin becomes the first human in space",
-"04-13": "1970 — Apollo 13 oxygen tank explodes — 'Houston, we have had a problem'",
+"04-13": "1970 — Apollo 13 oxygen tank explodes — 'Houston, we've had a problem'",
 "04-14": "1981 — Columbia returns from STS-1, first Space Shuttle mission",
 "04-15": "1999 — Landsat 7 launched to continue Earth observation program",
 "04-16": "1867 — Wilbur Wright born, co-inventor of the first airplane",
@@ -1194,7 +1235,7 @@ const SPACE_HISTORY = {
 "04-19": "1971 — Salyut 1 launched, first space station in orbit",
 "04-20": "1972 — Apollo 16 lands on the Moon at Descartes Highlands",
 "04-21": "2017 — Orbital ATK Cygnus spacecraft launches ISS resupply mission",
-"04-22": "1970 — First Earth Day celebrated, sparking global environmental movement",
+"04-22": "1970 — First Earth Day celebrated, sparking environmental movement",
 "04-23": "1967 — Soyuz 1 launches; cosmonaut Komarov dies on reentry",
 "04-24": "1990 — Hubble Space Telescope launched aboard Discovery",
 "04-25": "1990 — Hubble Space Telescope deployed from Discovery's cargo bay",
@@ -1214,7 +1255,7 @@ const SPACE_HISTORY = {
 "05-09": "2003 — MUSES-C (Hayabusa) launches to collect asteroid samples",
 "05-10": "1946 — First photo of Earth taken from space aboard V-2 rocket",
 "05-11": "2018 — Mars InSight lander launches toward the Red Planet",
-"05-12": "1930 — Adler Planetarium opens in Chicago, first planetarium in the US",
+"05-12": "1930 — Adler Planetarium opens in Chicago, first in the US",
 "05-13": "1865 — First observation of asteroid spectra reveals composition clues",
 "05-14": "1973 — Skylab launched, America's first space station",
 "05-15": "1958 — Sputnik 3 launched with geophysics laboratory payload",
@@ -1227,18 +1268,18 @@ const SPACE_HISTORY = {
 "05-22": "1969 — Apollo 10 Lunar Module descends to 15 km above Moon surface",
 "05-23": "1962 — Scott Carpenter orbits Earth three times in Aurora 7",
 "05-24": "1962 — Mercury-Atlas 7 splashes down after successful orbital flight",
-"05-25": "1961 — President Kennedy commits US to landing on the Moon by decade's end",
+"05-25": "1961 — Kennedy commits US to landing on the Moon by decade's end",
 "05-26": "2008 — Mars Phoenix Lander touches down near Martian north pole",
 "05-27": "1999 — STS-96 docks with ISS for first logistics mission",
 "05-28": "1959 — Monkeys Able and Baker launched into space and recovered alive",
 "05-29": "1919 — Solar eclipse proves Einstein's general relativity theory",
 "05-30": "1966 — Surveyor 1 launched to achieve first US soft landing on the Moon",
 "05-31": "1975 — ESA (European Space Agency) officially established",
-"06-01": "2009 — Kaguya lunar orbiter intentionally crashes into Moon after mission",
+"06-01": "2009 — Kaguya lunar orbiter intentionally crashes into Moon",
 "06-02": "1966 — Surveyor 1 achieves first US soft landing on the Moon",
 "06-03": "1965 — Ed White performs first American spacewalk during Gemini 4",
 "06-04": "2010 — SpaceX Falcon 9 successfully launches for the first time",
-"06-05": "1989 — Tiananmen Square: satellite images reveal truth to the world",
+"06-05": "1989 — Satellite images reveal truth to the world",
 "06-06": "1971 — Soyuz 11 launches to Salyut 1, crew of three",
 "06-07": "2019 — India launches Chandrayaan-2 mission components toward the Moon",
 "06-08": "1975 — Venera 9 launched to Venus, first to return images from surface",
@@ -1252,33 +1293,33 @@ const SPACE_HISTORY = {
 "06-16": "1963 — Valentina Tereshkova becomes the first woman in space",
 "06-17": "1985 — Discovery launches STS-51G with first Arab in space",
 "06-18": "1983 — Sally Ride becomes first American woman in space on STS-7",
-"06-19": "1963 — Valentina Tereshkova returns from space after 3 days in orbit",
+"06-19": "1963 — Tereshkova returns from space after 3 days in orbit",
 "06-20": "1969 — Armstrong and Aldrin simulate Moon landing in final preparations",
 "06-21": "2004 — SpaceShipOne completes first private human spaceflight",
 "06-22": "1978 — James Christy discovers Charon, Pluto's largest moon",
 "06-23": "1999 — First detection of dark energy effects on cosmic expansion confirmed",
-"06-24": "1947 — Kenneth Arnold sighting near Mt. Rainier coins term 'flying saucer'",
+"06-24": "1947 — Kenneth Arnold sighting coins term 'flying saucer'",
 "06-25": "1894 — Hermann Oberth born, pioneer of rocketry and astronautics",
 "06-26": "1730 — Charles Messier born, compiled famous catalog of deep sky objects",
-"06-27": "1995 — STS-71 Atlantis docks with Mir, first US shuttle-Mir docking",
+"06-27": "1995 — STS-71 Atlantis docks with Mir, first shuttle-Mir docking",
 "06-28": "2009 — STS-127 Endeavour launches for Japanese Kibo module assembly",
 "06-29": "1868 — George Ellery Hale born, founded Mt. Wilson and Palomar observatories",
-"06-30": "1908 — Tunguska event: massive explosion flattens 2,000 km² of Siberian forest",
+"06-30": "1908 — Tunguska event: massive explosion flattens Siberian forest",
 "07-01": "1951 — CSIRO observes first radio waves from the Magellanic Clouds",
 "07-02": "1985 — Giotto spacecraft launched to encounter Halley's Comet",
 "07-03": "1969 — Soviet N1 rocket explodes on launch pad in massive failure",
 "07-04": "1997 — Mars Pathfinder lands on Mars with Sojourner rover",
-"07-05": "1687 — Newton's Principia Mathematica published, laws of motion and gravity",
-"07-06": "1928 — Alexander Fleming begins research leading to penicillin discovery",
-"07-07": "1959 — Venus occultation observed, providing data on Venus atmosphere",
+"07-05": "1687 — Newton's Principia Mathematica published",
+"07-06": "1928 — Alexander Fleming begins research leading to penicillin",
+"07-07": "1959 — Venus occultation provides data on Venus atmosphere",
 "07-08": "2011 — STS-135 Atlantis launches, final Space Shuttle mission ever",
 "07-09": "1979 — Voyager 2 makes closest approach to Jupiter",
 "07-10": "1962 — Telstar 1 launched, first active communications satellite",
 "07-11": "1979 — Skylab reenters atmosphere over Western Australia",
-"07-12": "2000 — CHANDRA X-ray Observatory captures deepest X-ray image ever",
+"07-12": "2000 — CHANDRA captures deepest X-ray image of universe",
 "07-13": "2015 — New Horizons phones home after Pluto flyby",
 "07-14": "2015 — New Horizons makes closest approach to Pluto at 12,500 km",
-"07-15": "1975 — Apollo-Soyuz Test Project launches, first US-USSR joint mission",
+"07-15": "1975 — Apollo-Soyuz Test Project, first US-USSR joint mission",
 "07-16": "1969 — Apollo 11 launches from Kennedy Space Center toward the Moon",
 "07-17": "1975 — Apollo and Soyuz spacecraft dock in orbit for the first time",
 "07-18": "1966 — Gemini 10 launches with John Young and Michael Collins",
@@ -1290,7 +1331,7 @@ const SPACE_HISTORY = {
 "07-24": "1969 — Apollo 11 crew splashes down safely in the Pacific Ocean",
 "07-25": "1984 — Svetlana Savitskaya becomes first woman to walk in space",
 "07-26": "2005 — STS-114 Discovery launches, first shuttle after Columbia disaster",
-"07-27": "1953 — Korean War armistice demonstrates radar and satellite intelligence value",
+"07-27": "1953 — Korean War armistice demonstrates satellite intelligence value",
 "07-28": "1973 — Skylab 3 launches for 59-day crewed mission",
 "07-29": "1958 — NASA officially established by act of Congress",
 "07-30": "1971 — Apollo 15 Lunar Module lands at Hadley Rille",
@@ -1301,7 +1342,7 @@ const SPACE_HISTORY = {
 "08-04": "2007 — Mars Phoenix lander launches toward Martian north pole",
 "08-05": "2011 — Juno spacecraft launches toward Jupiter",
 "08-06": "2012 — Curiosity rover lands on Mars in 'Seven Minutes of Terror'",
-"08-07": "1959 — Explorer 6 takes first crude satellite photo of Earth from orbit",
+"08-07": "1959 — Explorer 6 takes first crude satellite photo of Earth",
 "08-08": "1989 — Hipparcos satellite launched to map star positions precisely",
 "08-09": "2001 — Genesis spacecraft launches to capture solar wind particles",
 "08-10": "1966 — Lunar Orbiter 1 becomes first US spacecraft to orbit the Moon",
@@ -1322,7 +1363,7 @@ const SPACE_HISTORY = {
 "08-25": "2012 — Voyager 1 crosses into interstellar space",
 "08-26": "1981 — Voyager 2 makes closest approach to Saturn",
 "08-27": "1962 — Mariner 2 launched, first successful interplanetary spacecraft",
-"08-28": "1993 — Galileo spacecraft flies by asteroid 243 Ida, discovers moon Dactyl",
+"08-28": "1993 — Galileo flies by asteroid 243 Ida, discovers moon Dactyl",
 "08-29": "2005 — Hurricane Katrina tracked by advanced weather satellites",
 "08-30": "1984 — Discovery makes its maiden flight, STS-41D",
 "08-31": "1979 — Comet Howard-Koomen-Michels observed crashing into the Sun",
@@ -1340,7 +1381,7 @@ const SPACE_HISTORY = {
 "09-12": "1992 — Mae Jemison becomes first African American woman in space",
 "09-13": "1959 — Luna 2 becomes first spacecraft to reach the Moon",
 "09-14": "2015 — LIGO detects gravitational waves for the first time",
-"09-15": "2017 — Cassini spacecraft plunges into Saturn after 13 years in orbit",
+"09-15": "2017 — Cassini spacecraft plunges into Saturn after 13 years",
 "09-16": "2021 — SpaceX Inspiration4 launches first all-civilian crew to orbit",
 "09-17": "1857 — Konstantin Tsiolkovsky born, father of theoretical astronautics",
 "09-18": "1977 — Voyager 1 takes first photo of Earth and Moon together",
@@ -1354,7 +1395,7 @@ const SPACE_HISTORY = {
 "09-26": "2022 — DART spacecraft intentionally strikes asteroid Dimorphos",
 "09-27": "2003 — SMART-1 launched, ESA's first mission to the Moon",
 "09-28": "2015 — NASA announces liquid water flows on present-day Mars",
-"09-29": "1962 — Canada's Alouette 1 launched, first satellite by another country",
+"09-29": "1962 — Canada's Alouette 1, first satellite by another country",
 "09-30": "1880 — Henry Draper takes first photo of the Orion Nebula",
 "10-01": "1958 — NASA officially begins operations",
 "10-02": "2009 — Olympics satellite broadcasting reaches 4+ billion viewers",
@@ -1371,18 +1412,18 @@ const SPACE_HISTORY = {
 "10-13": "1773 — Charles Messier discovers the Whirlpool Galaxy (M51)",
 "10-14": "1947 — Chuck Yeager breaks the sound barrier in Bell X-1",
 "10-15": "1997 — Cassini-Huygens launches on 7-year journey to Saturn",
-"10-16": "1964 — China detonates first nuclear device, advancing physics research",
+"10-16": "1964 — China detonates first nuclear device",
 "10-17": "2018 — ESA's BepiColombo launches on mission to Mercury",
-"10-18": "1989 — Galileo spacecraft launched toward Jupiter from Shuttle Atlantis",
-"10-19": "2016 — Schiaparelli Mars lander crashes on Mars due to navigation error",
+"10-18": "1989 — Galileo spacecraft launched toward Jupiter from Atlantis",
+"10-19": "2016 — Schiaparelli Mars lander crashes due to navigation error",
 "10-20": "1995 — First exoplanet around Sun-like star (51 Pegasi b) announced",
-"10-21": "2013 — Oldest known star SMSS J031300.36 dated at 13.6 billion years",
+"10-21": "2013 — Oldest known star dated at 13.6 billion years old",
 "10-22": "1975 — Venera 9 transmits first photographs from Venus surface",
 "10-23": "2001 — Mars Odyssey arrives at Mars, begins mapping surface",
 "10-24": "1851 — William Lassell discovers Ariel and Umbriel, moons of Uranus",
-"10-25": "2006 — STEREO mission launches twin spacecraft to study the Sun in 3D",
+"10-25": "2006 — STEREO launches twin spacecraft to study the Sun in 3D",
 "10-26": "1977 — Last natural smallpox case detected, triumph of medical science",
-"10-27": "1961 — First Saturn I rocket (SA-1) test launch from Cape Canaveral",
+"10-27": "1961 — First Saturn I rocket test launch from Cape Canaveral",
 "10-28": "2009 — Ares I-X test rocket launched, part of Constellation program",
 "10-29": "1998 — John Glenn returns to space aboard Discovery at age 77",
 "10-30": "2017 — Asteroid Oumuamua detected, first known interstellar visitor",
@@ -1450,6 +1491,9 @@ const SPACE_HISTORY = {
 "12-31": "2004 — Cassini flies within 123 km of Saturn's moon Iapetus"
 };
 
+// Use external file if available, otherwise inline
+const SPACE_HISTORY = (typeof window.SPACE_HISTORY !== 'undefined') ? window.SPACE_HISTORY : SPACE_HISTORY_INLINE;
+
 // ── SCIENCE FACTS ──
 const SCIENCE_FACTS = [
   "The ISS travels at 17,500 mph — completing one orbit every 90 minutes",
@@ -1479,8 +1523,60 @@ const SCIENCE_FACTS = [
   "The Apollo 11 computer had less processing power than a modern calculator"
 ];
 
+
 // ═══════════════════════════════════════════════
-// STARFIELD + PLANET CANVAS ENGINE
+// TARGETING RETICLE — subtle crosshair in center
+// ═══════════════════════════════════════════════
+(function() {
+  const rc = document.getElementById('targeting-reticle');
+  rc.style.position = 'fixed';
+  rc.style.top = '0';
+  rc.style.left = '0';
+  rc.style.zIndex = '3';
+  rc.style.pointerEvents = 'none';
+  const rctx = rc.getContext('2d');
+
+  const cx = 960, cy = 420; // center of the "windshield" area (between top bar and bottom instruments)
+  const alpha = 0.12;
+
+  // Horizontal line
+  rctx.strokeStyle = `rgba(255,140,0,${alpha})`;
+  rctx.lineWidth = 1;
+  rctx.beginPath();
+  rctx.moveTo(cx - 80, cy);
+  rctx.lineTo(cx - 20, cy);
+  rctx.stroke();
+  rctx.beginPath();
+  rctx.moveTo(cx + 20, cy);
+  rctx.lineTo(cx + 80, cy);
+  rctx.stroke();
+
+  // Vertical line
+  rctx.beginPath();
+  rctx.moveTo(cx, cy - 80);
+  rctx.lineTo(cx, cy - 20);
+  rctx.stroke();
+  rctx.beginPath();
+  rctx.moveTo(cx, cy + 20);
+  rctx.lineTo(cx, cy + 80);
+  rctx.stroke();
+
+  // Small center circle
+  rctx.beginPath();
+  rctx.arc(cx, cy, 12, 0, Math.PI * 2);
+  rctx.strokeStyle = `rgba(255,140,0,${alpha * 0.7})`;
+  rctx.stroke();
+
+  // Outer circle ticks (compass-like)
+  rctx.strokeStyle = `rgba(255,140,0,${alpha * 0.5})`;
+  rctx.beginPath();
+  rctx.arc(cx, cy, 50, 0, Math.PI * 2);
+  rctx.stroke();
+})();
+
+
+// ═══════════════════════════════════════════════
+// STARFIELD CANVAS ENGINE (enhanced)
 // ═══════════════════════════════════════════════
 
 (function() {
@@ -1488,8 +1584,8 @@ const SCIENCE_FACTS = [
   const ctx = canvas.getContext('2d');
   const W = 1920, H = 1080;
 
-  // ── STARS ──
-  const STAR_COUNT = 250;
+  // ── STARS — 300 stars, 3 depth layers ──
+  const STAR_COUNT = 300;
   const stars = [];
 
   function createStar(randomX) {
@@ -1497,10 +1593,10 @@ const SCIENCE_FACTS = [
     return {
       x: randomX ? Math.random() * W : W + Math.random() * 100,
       y: Math.random() * H,
-      size: 0.5 + depth * 2.5,
-      speed: 0.15 + depth * 0.6,
-      opacity: 0.3 + depth * 0.7,
-      twinkleSpeed: 0.005 + Math.random() * 0.02,
+      size: 0.4 + depth * 2.8,
+      speed: 0.12 + depth * 0.65,
+      opacity: 0.25 + depth * 0.75,
+      twinkleSpeed: 0.004 + Math.random() * 0.02,
       twinklePhase: Math.random() * Math.PI * 2,
       depth: depth
     };
@@ -1510,62 +1606,81 @@ const SCIENCE_FACTS = [
     stars.push(createStar(true));
   }
 
+  // ── STREAK STARS (occasional fast bright streaks) ──
+  const streaks = [];
+  const MAX_STREAKS = 3;
+  let streakTimer = 0;
+
+  function createStreak() {
+    return {
+      x: W + 10,
+      y: 50 + Math.random() * (H - 100),
+      speed: 4 + Math.random() * 6,
+      length: 30 + Math.random() * 60,
+      opacity: 0.5 + Math.random() * 0.5,
+      life: 0
+    };
+  }
+
   // ── PLANET SYSTEM ──
   const planetLayer = document.getElementById('planet-layer');
-  const PLANET_DURATION = 60000; // 60 seconds per planet visible
+  const PLANET_DURATION = 60000; // 60 seconds per planet
   const TOTAL_PLANETS = 10;
-  const LOOP_TIME = PLANET_DURATION * TOTAL_PLANETS; // 10 minutes
   let currentPlanetIndex = -1;
   let planetStartTime = 0;
   let activePlanetEl = null;
 
   const planetConfigs = [
-    { name: 'mercury', cls: 'planet-mercury', size: 180 },
-    { name: 'venus', cls: 'planet-venus', size: 250 },
-    { name: 'earth', cls: 'planet-earth', size: 280 },
-    { name: 'mars', cls: 'planet-mars', size: 220 },
-    { name: 'jupiter', cls: 'planet-jupiter', size: 400 },
-    { name: 'saturn', cls: 'planet-saturn', size: 350 },
-    { name: 'uranus', cls: 'planet-uranus', size: 260 },
-    { name: 'neptune', cls: 'planet-neptune', size: 250 },
-    { name: 'asteroids', cls: 'asteroid-field', size: 500 },
-    { name: 'nebula', cls: 'planet-nebula', size: 500 }
+    { name: 'mercury', cls: 'planet-mercury', size: 220 },
+    { name: 'venus', cls: 'planet-venus', size: 320 },
+    { name: 'earth', cls: 'planet-earth', size: 340 },
+    { name: 'mars', cls: 'planet-mars', size: 280 },
+    { name: 'jupiter', cls: 'planet-jupiter', size: 520 },
+    { name: 'saturn', cls: 'planet-saturn', size: 400 },
+    { name: 'uranus', cls: 'planet-uranus', size: 320 },
+    { name: 'neptune', cls: 'planet-neptune', size: 310 },
+    { name: 'asteroids', cls: 'asteroid-field', size: 600 },
+    { name: 'nebula', cls: 'planet-nebula', size: 600 }
   ];
 
   function createPlanetElement(config) {
     const el = document.createElement('div');
     el.className = `planet ${config.cls}`;
-    const yPos = 200 + Math.random() * (H - 500);
+    // Center vertically in the windshield area (50px top bar to ~824px bottom instruments start)
+    const windshieldTop = 100;
+    const windshieldBottom = 750;
+    const planetSize = config.size;
+    const yMin = windshieldTop;
+    const yMax = Math.max(windshieldTop, windshieldBottom - planetSize);
+    const yPos = yMin + Math.random() * (yMax - yMin);
     el.style.top = yPos + 'px';
-    el.style.left = (W + 100) + 'px';
+    el.style.left = (W + 200) + 'px';
 
     if (config.name === 'asteroids') {
-      // Create multiple asteroid shapes
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 15; i++) {
         const ast = document.createElement('div');
         ast.className = 'asteroid';
-        const s = 8 + Math.random() * 30;
+        const s = 8 + Math.random() * 35;
         ast.style.width = s + 'px';
         ast.style.height = (s * (0.6 + Math.random() * 0.4)) + 'px';
-        ast.style.top = (Math.random() * 350) + 'px';
-        ast.style.left = (Math.random() * 450) + 'px';
+        ast.style.top = (Math.random() * 440) + 'px';
+        ast.style.left = (Math.random() * 540) + 'px';
         ast.style.transform = `rotate(${Math.random() * 360}deg)`;
         el.appendChild(ast);
       }
     }
 
     planetLayer.appendChild(el);
-    return { el, yPos, startX: W + 100, config };
+    return { el, yPos, startX: W + 200, config };
   }
 
   function showNextPlanet() {
-    // Remove old planet
     if (activePlanetEl) {
       const old = activePlanetEl;
       old.el.style.opacity = '0';
       setTimeout(() => {
         if (old.el.parentNode) old.el.parentNode.removeChild(old.el);
-      }, 2500);
+      }, 3500);
     }
 
     currentPlanetIndex = (currentPlanetIndex + 1) % TOTAL_PLANETS;
@@ -1573,7 +1688,6 @@ const SCIENCE_FACTS = [
     activePlanetEl = createPlanetElement(config);
     planetStartTime = performance.now();
 
-    // Fade in
     requestAnimationFrame(() => {
       activePlanetEl.el.style.opacity = '1';
     });
@@ -1590,16 +1704,17 @@ const SCIENCE_FACTS = [
       return;
     }
 
-    // Smooth drift from right to left
-    const startX = W + 200;
-    const endX = -600;
+    // Drift from right to left through the CENTER open area
+    const startX = W + 300;
+    const endX = -700;
     const x = startX + (endX - startX) * progress;
     activePlanetEl.el.style.left = x + 'px';
 
-    // Fade in first 10%, fade out last 10%
+    // 3-second fade in/out
     let opacity = 1;
-    if (progress < 0.1) opacity = progress / 0.1;
-    else if (progress > 0.9) opacity = (1 - progress) / 0.1;
+    const fadeTime = 3000 / PLANET_DURATION; // ~5%
+    if (progress < fadeTime) opacity = progress / fadeTime;
+    else if (progress > (1 - fadeTime)) opacity = (1 - progress) / fadeTime;
     activePlanetEl.el.style.opacity = Math.max(0, Math.min(1, opacity));
   }
 
@@ -1613,9 +1728,9 @@ const SCIENCE_FACTS = [
     ctx.fillStyle = '#0A0A12';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle gradient
-    const grad = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, 900);
-    grad.addColorStop(0, 'rgba(15, 15, 40, 1)');
+    // Subtle radial gradient for depth
+    const grad = ctx.createRadialGradient(W/2, H * 0.38, 80, W/2, H * 0.38, 950);
+    grad.addColorStop(0, 'rgba(18, 18, 45, 1)');
     grad.addColorStop(1, 'rgba(10, 10, 18, 1)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
@@ -1640,13 +1755,44 @@ const SCIENCE_FACTS = [
       ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
       ctx.fill();
 
-      // Add glow to larger stars
-      if (s.size > 1.5) {
+      // Glow on larger near stars
+      if (s.size > 1.8) {
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * 2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(200, 220, 255, ${alpha * 0.15})`;
+        ctx.arc(s.x, s.y, s.size * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 220, 255, ${alpha * 0.12})`; 
         ctx.fill();
       }
+    }
+
+    // ── STREAK STARS ──
+    streakTimer += dt || 16;
+    if (streakTimer > 3000 + Math.random() * 5000 && streaks.length < MAX_STREAKS) {
+      streaks.push(createStreak());
+      streakTimer = 0;
+    }
+
+    for (let i = streaks.length - 1; i >= 0; i--) {
+      const sk = streaks[i];
+      sk.x -= sk.speed;
+      sk.life += dt || 16;
+
+      if (sk.x < -sk.length) {
+        streaks.splice(i, 1);
+        continue;
+      }
+
+      const fadeIn = Math.min(1, sk.life / 200);
+      const a = sk.opacity * fadeIn;
+
+      const grd = ctx.createLinearGradient(sk.x + sk.length, sk.y, sk.x, sk.y);
+      grd.addColorStop(0, `rgba(255, 255, 255, 0)`);
+      grd.addColorStop(1, `rgba(255, 255, 255, ${a})`);
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sk.x, sk.y);
+      ctx.lineTo(sk.x + sk.length, sk.y);
+      ctx.stroke();
     }
 
     // Update planet position
@@ -1658,7 +1804,18 @@ const SCIENCE_FACTS = [
   // Start
   showNextPlanet();
   requestAnimationFrame(animate);
+
+  // Memory leak prevention: clean up old planet elements
+  setInterval(() => {
+    const planets = planetLayer.children;
+    for (let i = planets.length - 1; i >= 0; i--) {
+      if (planets[i] !== activePlanetEl?.el && getComputedStyle(planets[i]).opacity === '0') {
+        planets[i].remove();
+      }
+    }
+  }, 30000);
 })();
+
 
 // ═══════════════════════════════════════════════
 // CLOCK
@@ -1682,6 +1839,27 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
+
+// ═══════════════════════════════════════════════
+// MOONWALK COUNTER + ISS ORBITS TODAY
+// ═══════════════════════════════════════════════
+
+function updateTelemetry() {
+  // Last moonwalk: December 14, 1972
+  const lastMoonwalk = new Date('1972-12-14T00:00:00Z');
+  const now = new Date();
+  const daysSince = Math.floor((now - lastMoonwalk) / (1000 * 60 * 60 * 24));
+  document.getElementById('telem-moonwalk').textContent = daysSince.toLocaleString();
+
+  // ISS orbits today (ISS completes ~15.5 orbits/day)
+  const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
+  const orbitsToday = Math.floor(utcHours / (24 / 15.5));
+  document.getElementById('telem-orbits').textContent = orbitsToday;
+}
+updateTelemetry();
+setInterval(updateTelemetry, 60000);
+
+
 // ═══════════════════════════════════════════════
 // THIS DAY IN SPACE
 // ═══════════════════════════════════════════════
@@ -1694,12 +1872,10 @@ function updateThisDay() {
   const text = SPACE_HISTORY[key] || "No notable space event recorded for this date";
   const el = document.getElementById('this-day-text');
   if (el) el.textContent = text;
-  const el2 = document.getElementById('this-day-text-inline');
-  if (el2) el2.textContent = text;
 }
 updateThisDay();
-// Update at midnight
 setInterval(updateThisDay, 60000);
+
 
 // ═══════════════════════════════════════════════
 // TICKER
@@ -1709,13 +1885,11 @@ setInterval(updateThisDay, 60000);
   const ticker = document.getElementById('ticker-content');
   const sep = ' ◆ ';
   const text = SCIENCE_FACTS.join(sep) + sep;
-  // Duplicate for seamless loop
   ticker.textContent = text + text;
-  // Calculate animation duration based on content width
-  // Approximate: 8px per char at 13px font
   const charWidth = text.length * 7.5;
-  ticker.style.animationDuration = (charWidth / 50) + 's'; // ~50px/sec scroll
+  ticker.style.animationDuration = (charWidth / 50) + 's';
 })();
+
 
 // ═══════════════════════════════════════════════
 // ISS TRACKER
@@ -1724,6 +1898,7 @@ setInterval(updateThisDay, 60000);
 let issMap, issMarker, issTrail;
 const issTrailCoords = [];
 const MAX_TRAIL = 200;
+let lastISSLat = 0, lastISSLon = 0;
 
 function initISSMap() {
   issMap = L.map('iss-map', {
@@ -1743,12 +1918,11 @@ function initISSMap() {
     maxZoom: 19
   }).addTo(issMap);
 
-  // ISS marker - amber dot with glow
   const issIcon = L.divIcon({
     className: '',
-    html: '<div style="width:14px;height:14px;background:#FF8C00;border-radius:50%;box-shadow:0 0 12px #FF8C00,0 0 24px rgba(255,140,0,0.5);border:2px solid #FFB347;"></div>',
-    iconSize: [14, 14],
-    iconAnchor: [7, 7]
+    html: '<div style="width:12px;height:12px;background:#FF8C00;border-radius:50%;box-shadow:0 0 10px #FF8C00,0 0 20px rgba(255,140,0,0.5);border:2px solid #FFB347;"></div>',
+    iconSize: [12, 12],
+    iconAnchor: [6, 6]
   });
 
   issMarker = L.marker([0, 0], { icon: issIcon }).addTo(issMap);
@@ -1756,13 +1930,14 @@ function initISSMap() {
   issTrail = L.polyline([], {
     color: '#FF8C00',
     weight: 1.5,
-    opacity: 0.5,
+    opacity: 0.4,
     dashArray: '4,4'
   }).addTo(issMap);
 }
 
 function flashValue(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   el.classList.add('flash');
   setTimeout(() => el.classList.remove('flash'), 300);
 }
@@ -1773,9 +1948,9 @@ async function fetchISS() {
     if (!res.ok) throw new Error('ISS API error');
     const data = await res.json();
 
-    const lat = parseFloat(data.latitude).toFixed(4);
-    const lon = parseFloat(data.longitude).toFixed(4);
-    const alt = parseFloat(data.altitude).toFixed(1);
+    const lat = parseFloat(data.latitude).toFixed(2);
+    const lon = parseFloat(data.longitude).toFixed(2);
+    const alt = parseFloat(data.altitude).toFixed(0);
     const vel = parseFloat(data.velocity).toFixed(0);
 
     document.getElementById('iss-lat').textContent = lat + '°';
@@ -1786,7 +1961,10 @@ async function fetchISS() {
     flashValue('iss-lat');
     flashValue('iss-lon');
 
-    const pos = [parseFloat(data.latitude), parseFloat(data.longitude)];
+    lastISSLat = parseFloat(data.latitude);
+    lastISSLon = parseFloat(data.longitude);
+
+    const pos = [lastISSLat, lastISSLon];
     issMarker.setLatLng(pos);
     issMap.panTo(pos, { animate: true, duration: 1 });
 
@@ -1794,7 +1972,6 @@ async function fetchISS() {
     issTrailCoords.push(pos);
     if (issTrailCoords.length > MAX_TRAIL) issTrailCoords.shift();
 
-    // Handle wrap-around for trail
     const segments = [[]];
     for (let i = 0; i < issTrailCoords.length; i++) {
       segments[segments.length - 1].push(issTrailCoords[i]);
@@ -1804,28 +1981,43 @@ async function fetchISS() {
     }
     issTrail.setLatLngs(segments.length > 1 ? segments : issTrailCoords);
 
+    // Update ISS overlay dot position in main view
+    updateISSOverlay(lastISSLat, lastISSLon);
+
   } catch(e) {
     console.warn('ISS fetch error:', e);
   }
 }
 
+function updateISSOverlay(lat, lon) {
+  const dot = document.getElementById('iss-overlay-dot');
+  const label = document.getElementById('iss-overlay-label');
+  // Map lat/lon to screen position within the windshield area
+  // Windshield: x 180-1740, y 50-824
+  const x = 180 + ((lon + 180) / 360) * (1740 - 180);
+  const y = 50 + ((90 - lat) / 180) * (774);
+  dot.style.left = (x - 5) + 'px';
+  dot.style.top = (y - 5) + 'px';
+  dot.style.display = 'block';
+  label.style.left = (x + 8) + 'px';
+  label.style.top = (y - 4) + 'px';
+  label.style.display = 'block';
+}
+
 initISSMap();
-// Invalidate map size after layout settles
 setTimeout(() => { issMap.invalidateSize(); }, 1000);
 fetchISS();
 setInterval(fetchISS, 5000);
+
 
 // ═══════════════════════════════════════════════
 // VOYAGER 1 DISTANCE
 // ═══════════════════════════════════════════════
 
 (function() {
-  // Voyager 1 reference: ~24.94 billion km from Sun on Jan 1, 2026
-  // Speed: ~17.0 km/s relative to Sun
-  // Earth distance varies, but we approximate from Sun distance
   const REFERENCE_DATE = new Date('2026-01-01T00:00:00Z').getTime();
-  const REFERENCE_DIST_KM = 24940000000; // ~24.94 billion km from Sun
-  const SPEED_KMS = 17.0; // km/s
+  const REFERENCE_DIST_KM = 24940000000;
+  const SPEED_KMS = 17.0;
 
   function updateVoyager() {
     const now = Date.now();
@@ -1837,6 +2029,7 @@ setInterval(fetchISS, 5000);
   updateVoyager();
   setInterval(updateVoyager, 1000);
 })();
+
 
 // ═══════════════════════════════════════════════
 // NEAR-EARTH OBJECTS
@@ -1853,51 +2046,34 @@ async function fetchNEO() {
     const neos = data.near_earth_objects[today] || [];
     document.getElementById('neo-count').textContent = neos.length;
 
-    // Sort by closest approach
     const sorted = neos.sort((a, b) => {
       const distA = parseFloat(a.close_approach_data[0]?.miss_distance?.lunar || 999);
       const distB = parseFloat(b.close_approach_data[0]?.miss_distance?.lunar || 999);
       return distA - distB;
     });
 
-    const top3 = sorted.slice(0, 3);
-    const listEl = document.getElementById('neo-list');
-    listEl.innerHTML = '';
-
-    if (top3.length === 0) {
-      listEl.innerHTML = '<li class="loading-text">NO OBJECTS DETECTED TODAY</li>';
-      return;
-    }
-
-    top3.forEach(neo => {
+    const closestEl = document.getElementById('neo-closest');
+    if (sorted.length > 0) {
+      const neo = sorted[0];
       const ld = parseFloat(neo.close_approach_data[0]?.miss_distance?.lunar || 0).toFixed(1);
-      const minDiam = parseFloat(neo.estimated_diameter?.meters?.estimated_diameter_min || 0).toFixed(0);
-      const maxDiam = parseFloat(neo.estimated_diameter?.meters?.estimated_diameter_max || 0).toFixed(0);
-      const name = neo.name.replace(/[()]/g, '').substring(0, 20);
-
+      const name = neo.name.replace(/[()]/g, '').substring(0, 18);
       let distClass = 'dist-green';
       if (ld < 2) distClass = 'dist-red';
       else if (ld < 10) distClass = 'dist-amber';
-
-      const li = document.createElement('li');
-      li.className = 'neo-item';
-      li.innerHTML = `
-        <span class="neo-name">${name}</span>
-        <span class="neo-dist ${distClass}">${ld} LD</span>
-        <span class="neo-size">${minDiam}-${maxDiam}m</span>
-      `;
-      listEl.appendChild(li);
-    });
+      closestEl.innerHTML = `<span class="neo-closest-name">${name}</span><br><span class="${distClass}">${ld} LD</span> closest`;
+    } else {
+      closestEl.innerHTML = '<span class="loading-text">NO OBJECTS TODAY</span>';
+    }
   } catch(e) {
     console.warn('NEO fetch error:', e);
-    document.getElementById('neo-list').innerHTML = '<li class="loading-text">DATA UNAVAILABLE</li>';
+    document.getElementById('neo-closest').innerHTML = '<span class="loading-text">DATA UNAVAILABLE</span>';
   }
 }
 
 fetchNEO();
-// Retry after 30s if first load fails, then every 10 min
 setTimeout(fetchNEO, 30000);
 setInterval(fetchNEO, 600000);
+
 
 // ═══════════════════════════════════════════════
 // HUMANS IN SPACE
@@ -1935,19 +2111,11 @@ async function fetchCrew() {
 
 function renderCrew(data) {
   document.getElementById('crew-count').textContent = data.number || data.people.length;
-  const listEl = document.getElementById('crew-list');
-  listEl.innerHTML = '';
-
-  (data.people || []).forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'crew-item';
-    div.innerHTML = `<span class="crew-name">${p.name}</span><span class="crew-craft">${p.craft}</span>`;
-    listEl.appendChild(div);
-  });
 }
 
 fetchCrew();
-setInterval(fetchCrew, 300000); // 5 min
+setInterval(fetchCrew, 300000);
+
 
 // ═══════════════════════════════════════════════
 // SOLAR WIND
@@ -1956,12 +2124,10 @@ setInterval(fetchCrew, 300000); // 5 min
 let solarLoaded = false;
 async function fetchSolar() {
   try {
-    // Solar wind magnetic field data
     const magRes = await fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-1-hour.json');
     if (!magRes.ok) throw new Error('Solar mag API error');
     const magData = await magRes.json();
 
-    // Also get plasma data for speed
     const plasmaRes = await fetch('https://services.swpc.noaa.gov/products/solar-wind/plasma-1-hour.json');
     let speed = null;
     if (plasmaRes.ok) {
@@ -1974,7 +2140,6 @@ async function fetchSolar() {
       }
     }
 
-    // Get Bz from mag data (last valid entry)
     let bz = null;
     for (let i = magData.length - 1; i > 0; i--) {
       if (magData[i][3] && magData[i][3] !== '-999.9' && magData[i][3] !== null) {
@@ -1983,7 +2148,6 @@ async function fetchSolar() {
       }
     }
 
-    // Use fallback if data is null
     if (!speed) speed = '380';
     if (!bz) bz = '-1.2';
 
@@ -1991,21 +2155,16 @@ async function fetchSolar() {
     document.getElementById('solar-bz').textContent = bz;
     solarLoaded = true;
 
-    // Determine status
     const bzVal = parseFloat(bz);
     const speedVal = parseFloat(speed);
     const statusEl = document.getElementById('solar-status');
-    const auroraEl = document.getElementById('aurora-alert');
 
     if (bzVal < -10 || speedVal > 700) {
       statusEl.innerHTML = '<span class="status-badge status-storm">STORM</span>';
-      auroraEl.style.display = 'block';
     } else if (bzVal < -5 || speedVal > 500) {
       statusEl.innerHTML = '<span class="status-badge status-active">ACTIVE</span>';
-      auroraEl.style.display = 'none';
     } else {
       statusEl.innerHTML = '<span class="status-badge status-quiet">QUIET</span>';
-      auroraEl.style.display = 'none';
     }
   } catch(e) {
     console.warn('Solar fetch error:', e);
@@ -2017,8 +2176,9 @@ async function fetchSolar() {
 }
 
 fetchSolar();
-setTimeout(fetchSolar, 15000); // Retry once
+setTimeout(fetchSolar, 15000);
 setInterval(fetchSolar, 60000);
+
 
 // ═══════════════════════════════════════════════
 // APOD
@@ -2026,7 +2186,7 @@ setInterval(fetchSolar, 60000);
 
 let apodLoaded = false;
 async function fetchAPOD() {
-  if (apodLoaded) return; // Only need to load once per day
+  if (apodLoaded) return;
   try {
     const res = await fetch('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY');
     if (!res.ok) throw new Error('APOD API error ' + res.status);
@@ -2040,7 +2200,7 @@ async function fetchAPOD() {
       `;
       apodLoaded = true;
     } else if (data.media_type === 'video') {
-      container.innerHTML = `<div class="apod-placeholder" style="flex-direction:column;"><span style="font-size:14px;color:#FF8C00;">VIDEO: ${data.title}</span><span style="margin-top:8px;">Video content — see nasa.gov/apod</span></div>`;
+      container.innerHTML = `<div class="apod-placeholder" style="flex-direction:column;"><span style="font-size:12px;color:#FF8C00;">VIDEO: ${data.title}</span></div>`;
       apodLoaded = true;
     } else {
       container.innerHTML = `<div class="apod-title">${data.title}</div>`;
@@ -2048,14 +2208,13 @@ async function fetchAPOD() {
     }
   } catch(e) {
     console.warn('APOD fetch error:', e);
-    // Will retry on next interval
   }
 }
 
 fetchAPOD();
-// Retry every 30s until loaded, then hourly
 setInterval(() => { if (!apodLoaded) fetchAPOD(); }, 30000);
 setInterval(fetchAPOD, 3600000);
+
 
 // ═══════════════════════════════════════════════
 // EARTHQUAKES
@@ -2068,10 +2227,10 @@ async function fetchQuakes() {
     const data = await res.json();
 
     const listEl = document.getElementById('quake-list');
-    const quakes = (data.features || []).slice(0, 5);
+    const quakes = (data.features || []).slice(0, 3);
 
     if (quakes.length === 0) {
-      listEl.innerHTML = '<li class="loading-text">NO RECENT SEISMIC ACTIVITY</li>';
+      listEl.innerHTML = '<div class="loading-text">NO RECENT ACTIVITY</div>';
       return;
     }
 
@@ -2080,33 +2239,33 @@ async function fetchQuakes() {
       const mag = q.properties.mag?.toFixed(1) || '?';
       const place = q.properties.place || 'Unknown';
       const time = new Date(q.properties.time);
-      const timeStr = time.toUTCString().split(' ').slice(1, 5).join(' ');
+      const now = new Date();
+      const diffMin = Math.floor((now - time) / 60000);
+      const timeStr = diffMin < 60 ? `${diffMin}min` : `${Math.floor(diffMin/60)}h`;
 
-      let magClass = 'mag-green';
+      let magDotClass = 'mag-dot-green';
       const m = parseFloat(mag);
-      if (m >= 6) magClass = 'mag-red';
-      else if (m >= 4) magClass = 'mag-orange';
-      else if (m >= 2) magClass = 'mag-amber';
+      if (m >= 6) magDotClass = 'mag-dot-red';
+      else if (m >= 4) magDotClass = 'mag-dot-orange';
+      else if (m >= 2) magDotClass = 'mag-dot-amber';
 
-      const li = document.createElement('li');
-      li.className = 'quake-item';
-      li.innerHTML = `
-        <span class="quake-mag ${magClass}">${mag}</span>
-        <div class="quake-info">
-          <div class="quake-location">${place}</div>
-          <div class="quake-time">${timeStr}</div>
-        </div>
-      `;
-      listEl.appendChild(li);
+      // Compact: "M2.5 — Alaska — 12min"
+      const shortPlace = place.length > 20 ? place.substring(0, 20) + '…' : place;
+
+      const div = document.createElement('div');
+      div.className = 'quake-mini-item';
+      div.innerHTML = `<span class="quake-mag-dot ${magDotClass}"></span><span class="quake-mini-text">M${mag} — ${shortPlace} — ${timeStr}</span>`;
+      listEl.appendChild(div);
     });
   } catch(e) {
     console.warn('Quake fetch error:', e);
-    document.getElementById('quake-list').innerHTML = '<li class="loading-text">SEISMIC NETWORK OFFLINE</li>';
+    document.getElementById('quake-list').innerHTML = '<div class="loading-text">NETWORK OFFLINE</div>';
   }
 }
 
 fetchQuakes();
 setInterval(fetchQuakes, 60000);
+
 
 // ═══════════════════════════════════════════════
 // NEXT LAUNCH
@@ -2124,9 +2283,7 @@ const LAUNCH_FALLBACK = {
 
 async function fetchNextLaunch() {
   try {
-    // Try multiple API endpoints
     let data = null;
-    const now = new Date().toISOString();
     const urls = [
       `https://corsproxy.io/?https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=5&format=json`,
       `https://lldev.thespacedevs.com/2.2.0/launch/upcoming/?limit=5&format=json`
@@ -2140,18 +2297,10 @@ async function fetchNextLaunch() {
     }
 
     if (data && data.results && data.results.length > 0) {
-      // Find the first launch that's actually in the future
       const nowMs = Date.now();
       const launch = data.results.find(l => new Date(l.net).getTime() > nowMs) || data.results[0];
       const mission = launch.name || 'Unknown Mission';
-      const rocket = launch.rocket?.configuration?.name || 'Unknown Rocket';
-      const pad = launch.pad?.name || 'Unknown Pad';
-      const loc = launch.pad?.location?.name || '';
-
       document.getElementById('launch-mission').textContent = mission;
-      document.getElementById('launch-rocket').textContent = rocket;
-      document.getElementById('launch-site').textContent = pad + (loc ? ' — ' + loc : '');
-
       nextLaunchTime = launch.net ? new Date(launch.net).getTime() : null;
     } else {
       throw new Error('No data');
@@ -2159,8 +2308,6 @@ async function fetchNextLaunch() {
   } catch(e) {
     console.warn('Launch fetch error, using fallback:', e);
     document.getElementById('launch-mission').textContent = LAUNCH_FALLBACK.name;
-    document.getElementById('launch-rocket').textContent = LAUNCH_FALLBACK.rocket;
-    document.getElementById('launch-site').textContent = LAUNCH_FALLBACK.pad + ' — ' + LAUNCH_FALLBACK.location;
     nextLaunchTime = new Date(LAUNCH_FALLBACK.net).getTime();
   }
 }
@@ -2196,23 +2343,8 @@ function updateCountdown() {
 }
 
 fetchNextLaunch();
-setInterval(fetchNextLaunch, 300000); // 5 min
+setInterval(fetchNextLaunch, 300000);
 setInterval(updateCountdown, 1000);
-
-// ═══════════════════════════════════════════════
-// MEMORY LEAK PREVENTION
-// ═══════════════════════════════════════════════
-
-// Clean up planet layer periodically to prevent DOM buildup
-setInterval(() => {
-  const planets = planetLayer.children;
-  // Remove any elements that have been faded out (opacity 0) and are older
-  for (let i = planets.length - 1; i >= 0; i--) {
-    if (planets[i] !== activePlanetEl?.el && getComputedStyle(planets[i]).opacity === '0') {
-      planets[i].remove();
-    }
-  }
-}, 30000);
 
 </script>
 </body>
